@@ -121,7 +121,7 @@ jobs:
         working-directory: ugreen/subdeck-app
         run: |
           ugcli check
-          ugcli pack --arch all --build "${{ inputs.build_number }}"
+          ugcli pack --arch all --build "${{ inputs.build_number }}" --product-series all
 
       - name: Generate checksums
         working-directory: ugreen/subdeck-app/build_dir/pkgs/upk
