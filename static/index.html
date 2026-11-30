@@ -34,12 +34,13 @@
   <header class="topbar">
     <div class="topbar-brand"><span class="brand-mark" id="brand-mark">S</span><span id="brand-name">SubDeck</span></div>
     <nav class="topnav" aria-label="主导航">
-      <button data-nav="dashboard" class="nav-btn">概览</button>
-      <button data-nav="subs" class="nav-btn">订阅</button>
-      <button data-nav="calendar" class="nav-btn">日历</button>
-      <button data-nav="settings" class="nav-btn">设置</button>
+      <button data-nav="dashboard" class="nav-btn" data-i18n="navDashboard">概览</button>
+      <button data-nav="subs" class="nav-btn" data-i18n="navSubs">订阅</button>
+      <button data-nav="calendar" class="nav-btn" data-i18n="navCalendar">日历</button>
+      <button data-nav="settings" class="nav-btn" data-i18n="navSettings">设置</button>
     </nav>
     <div class="topbar-actions">
+      <button id="lang-toggle" class="lang-btn" title="Language / 语言" aria-label="切换语言"></button>
       <button id="theme-toggle" class="icon-btn" title="切换深浅色" aria-label="切换深浅色">
         <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -305,6 +306,13 @@
         <div class="form-row">
           <label>提前提醒天数（待付款区）</label>
           <input type="number" id="set-remind-days" min="0" max="90">
+        </div>
+        <div class="form-row">
+          <label>界面语言 / Language</label>
+          <select id="f-lang">
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+          </select>
         </div>
         <button id="btn-save-settings" class="btn primary">保存设置</button>
       </div>

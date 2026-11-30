@@ -25,10 +25,53 @@ const STR = {
     iconUploaded: "图标已更新", iconCleared: "已恢复默认图标",
     uploadFail: "上传失败：", noUpcoming: "未来 30 天没有扣费计划 🎉",
     catMonthly: "月合计", bgPresetSaved: "预设背景已应用",
+    navDashboard: "概览", navSubs: "订阅", navCalendar: "日历", navSettings: "设置",
+  },
+  en: {
+    today: "Today", tomorrow: "Tomorrow", daysLater: (n) => `${n} days later`,
+    saved: "Saved", deleted: "Deleted", confirmDel: (n) => `Delete subscription "${n}"? This cannot be undone.`,
+    ratesRefreshed: "Exchange rates updated", ratesFail: "Failed to refresh rates. Check the NAS network and try again",
+    settingsSaved: "Settings saved", copied: "Copied to clipboard",
+    logoInvalid: "Only PNG / JPG / WebP images are supported", logoTooBig: "Image cannot exceed 2MB",
+    logoCleared: "Reset to letter avatar", logoUploaded: "Icon updated",
+    noRate: "Some currencies have no rate data yet; those amounts are excluded from statistics",
+    needNameAmount: "Name and amount are required", loading: "Loading…",
+    noPending: "No payments due in the next few days 🎉",
+    noSubs: "No subscriptions yet. Click \"Add subscription\" to start tracking",
+    noSubsHome: "No subscriptions yet. Go to Subscriptions and click \"Add subscription\"",
+    loginFail: "Wrong password, please try again", logoutOk: "Logged out",
+    themeSaved: "Theme color updated", skinSaved: "Interface style changed", chartSaved: "Chart style changed",
+    nameSaved: "App name updated", nameInvalid: "App name must be 1-12 characters",
+    colorInvalid: "Color format should be #RRGGBB",
+    bgUploaded: "Background image updated", bgCleared: "Background image disabled", bgTooBig: "Image cannot exceed 4MB",
+    iconUploaded: "Icon updated", iconCleared: "Reset to default icon",
+    uploadFail: "Upload failed: ", noUpcoming: "No charges scheduled in the next 30 days 🎉",
+    catMonthly: "Monthly total", bgPresetSaved: "Preset background applied",
+    navDashboard: "Overview", navSubs: "Subscriptions", navCalendar: "Calendar", navSettings: "Settings",
   },
 };
-const LANG = "zh";
-const t = (k, ...a) => { const v = STR[LANG][k]; return typeof v === "function" ? v(...a) : v; };
+let LANG = localStorage.getItem("subdeck-lang");
+if (LANG !== "zh" && LANG !== "en") {
+  const nav = (navigator.language || "zh-CN").toLowerCase();
+  LANG = nav.startsWith("zh") ? "zh" : "en";
+}
+const t = (k, ...a) => { const d = STR[LANG] || STR.zh; const v = d[k]; return typeof v === "function" ? v(...a) : v; };
+// v1.7.0：语言切换（审核要求入口置于页面右上角），切换后整页刷新保证全部文案一致
+const setLang = (lang) => {
+  if (lang !== "zh" && lang !== "en") return;
+  localStorage.setItem("subdeck-lang", lang);
+  if (lang !== LANG) { location.reload(); }
+};
+const LOCALE = () => LANG === "en" ? "en-US" : "zh-CN";
+// 静态文案应用机制：index.html 带 data-i18n 的元素按字典填充（各模块逐步迁移时补键与属性）
+function applyStaticI18n() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const v = t(el.dataset.i18n);
+    if (v != null) el.textContent = v;
+  });
+  const btn = $("#lang-toggle");
+  if (btn) { btn.textContent = LANG === "zh" ? "EN" : "中文"; btn.title = LANG === "zh" ? "Switch to English" : "切换为中文"; }
+}
 
 /* ---------------- 常量 ---------------- */
 const PALETTE = ["#ef5350", "#ab63f6", "#5c9dff", "#26a69a", "#66bb6a",
@@ -41,12 +84,12 @@ const sym = (c) => SYMBOL[c] || c + " ";
 
 /* ---------------- 工具 ---------------- */
 const $ = (sel) => document.querySelector(sel);
-const fmtMoney = (v, cur) => `${sym(cur)}${Number(v).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fmtMoney = (v, cur) => `${sym(cur)}${Number(v).toLocaleString(LOCALE(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 // 整数金额省略 .00（仅手机卡片小字行用，缩短宽度给名称行让位）
 const fmtMoneyShort = (v, cur) => {
   const n = Number(v);
   return Number.isInteger(n)
-    ? `${sym(cur)}${n.toLocaleString("zh-CN")}`
+    ? `${sym(cur)}${n.toLocaleString(LOCALE())}`
     : fmtMoney(n, cur);
 };
 const fmtDate = (iso) => { const d = new Date(iso + "T00:00:00"); return `${d.getMonth() + 1}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -337,6 +380,9 @@ function applyTheme(theme) {
   localStorage.setItem("subdeck-theme", theme);
   if (state.settings) applyAccent();   // 用户主题色随深浅微调
 }
+applyStaticI18n();
+$("#lang-toggle").addEventListener("click", () => setLang(LANG === "zh" ? "en" : "zh"));
+$("#f-lang").addEventListener("change", (e) => setLang(e.target.value));
 applyTheme(localStorage.getItem("subdeck-theme") ||
   (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#theme-toggle").addEventListener("click", () =>
@@ -1108,6 +1154,7 @@ function renderSettings() {
       : ["CNY", "USD", "EUR", "JPY", "GBP", "HKD", "TWD", "KRW", "SGD"].map((c) => `<option value="${c}">${c}</option>`).join("");
   sel.value = state.settings.base_currency;
   $("#set-remind-days").value = state.settings.remind_days;
+  $("#f-lang").value = LANG;
   // 邮箱提醒（v1.4.0）
   $("#f-notify-enabled").checked = !!state.settings.notify_enabled;
   $("#f-notify-emails").value = state.settings.notify_emails || "";
