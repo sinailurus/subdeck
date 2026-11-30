@@ -16,6 +16,7 @@ tag_types:
   - utility
 product_series:
   - nasync
+  - homeagent
 depend_fw_version: 1.13.0.0000
 depend_docker_version: 1.7.0.0000
 license_agreement_link:
