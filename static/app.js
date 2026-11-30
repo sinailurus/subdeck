@@ -42,6 +42,29 @@ const STR = {
     resumedOk: (n) => `已恢复「${n}」`, pausedOk: (n) => `已暂停「${n}」，不进统计与提醒，随时可恢复`,
     actFail: "操作失败",
     settingsManualRates: "手动汇率", settingsPath: "设置",
+    modalAdd: "添加订阅", modalEdit: "编辑订阅",
+    fName: "名称", fNamePh: "如 Netflix、iCloud+、机房托管", fAmount: "金额", fCurrency: "币种",
+    fCurrencyHint: "支持任意币种代码；无自动汇率的小众币种可在设置页手动补汇率。",
+    fCycle: "周期", fNextDate: "下次扣费日", fPayMethod: "付款方式",
+    payAutoCharge: "自动扣费", payManualPay: "手动付款",
+    fShare: "拼车分摊（可选）", sharePerHead: "人均摊", shareOr: "或", shareMyPaid: "实付/期",
+    fSharePhHead: "人数", fSharePhPaid: "金额",
+    shareHint: "严格平摊填总人数（含自己）；成员出的金额不一样，直接填你实际支付的部分，实付优先于人数。",
+    fRebateTitle: "回收记录",
+    rebateIntro: "回收金额按计费周期摊销，冲减月均支出，并直接扣减订阅卡片上的金额。回收只作用于当前计费周期：账单日滚动开启新一轮后，往期回收自动归档，不再影响新一轮的金额。",
+    rebateNotePh: "备注（如：转让给同事）", rebateAmountPh: "金额", rebateAddOne: "记一笔",
+    rebateTail: "转让收入、中途退款都算回收，按计费周期摊销冲减月均成本。金额按订阅币种记。",
+    rebateEmpty: "暂无回收记录", rebateDefaultNote: "回收", rebatePrevCycle: "上一周期",
+    rebateCurTotal: "本周期合计", rebateCurEmpty: "本周期暂无回收",
+    rebateCurFold: (n) => `本周期回收 ${n} 笔 · 合计`, rebatePastFold: (n) => `往期回收 ${n} 笔 · 合计`,
+    rebateCurLabel: "本周期", rebateLoadFail: "回收记录加载失败",
+    fCategory: "分类", fCategoryPh: "选择或输入", fUrl: "链接（可选）", fLogo: "图标",
+    logoUpload: "上传图片", logoReset: "恢复字母头像", logoLimit: "支持 PNG / JPG / WebP，≤2MB",
+    fNotes: "备注", fActive: "订阅进行中",
+    fActiveHint: "取消勾选 = 暂停：不进统计与待付款提醒、从日历消失，但保留记录，随时可恢复。",
+    btnDelete: "删除", btnCancel: "取消", btnSave: "保存",
+    catBuiltIn: "内置分类", catVideo: "视频", catMusic: "音乐", catCloud: "云服务", catSoftware: "软件",
+    catNetwork: "网络", catGame: "游戏", catNews: "资讯", catShopping: "购物", catOther: "其他",
   },
   en: {
     today: "Today", tomorrow: "Tomorrow", daysLater: (n) => `${n} days later`,
@@ -80,6 +103,29 @@ const STR = {
     resumedOk: (n) => `Resumed "${n}"`, pausedOk: (n) => `Paused "${n}" - excluded from stats & reminders. Resume anytime.`,
     actFail: "Action failed",
     settingsManualRates: "Manual rates", settingsPath: "Settings",
+    modalAdd: "Add subscription", modalEdit: "Edit subscription",
+    fName: "Name", fNamePh: "e.g. Netflix, iCloud+, hosting", fAmount: "Amount", fCurrency: "Currency",
+    fCurrencyHint: "Any currency code works; niche currencies without auto rates can use manual rates in Settings.",
+    fCycle: "Cycle", fNextDate: "Next charge date", fPayMethod: "Payment",
+    payAutoCharge: "Auto-charge", payManualPay: "Manual",
+    fShare: "Carpool split (optional)", sharePerHead: "per person", shareOr: "or", shareMyPaid: "paid/cycle",
+    fSharePhHead: "people", fSharePhPaid: "amount",
+    shareHint: "For an even split enter the headcount (including you). If members pay different amounts, enter what you actually paid - it takes priority over headcount.",
+    fRebateTitle: "Rebates",
+    rebateIntro: "Rebate amounts are amortized over the billing cycle, reducing monthly spend and the amount shown on the subscription card. A rebate only applies to the current cycle: when the billing date rolls over, past rebates are archived and no longer affect the new cycle.",
+    rebateNotePh: "note (e.g. transferred to a colleague)", rebateAmountPh: "amount", rebateAddOne: "Add entry",
+    rebateTail: "Transfer income and mid-cycle refunds both count as rebates, amortized over the billing cycle. Amounts are recorded in the subscription currency.",
+    rebateEmpty: "No rebates yet", rebateDefaultNote: "Rebate", rebatePrevCycle: "previous cycle",
+    rebateCurTotal: "This cycle total", rebateCurEmpty: "No rebates this cycle",
+    rebateCurFold: (n) => `This cycle: ${n} rebate(s), total`, rebatePastFold: (n) => `Past cycles: ${n} rebate(s), total`,
+    rebateCurLabel: "This cycle", rebateLoadFail: "Failed to load rebates",
+    fCategory: "Category", fCategoryPh: "Pick or type", fUrl: "Link (optional)", fLogo: "Icon",
+    logoUpload: "Upload image", logoReset: "Reset to letter avatar", logoLimit: "PNG / JPG / WebP, ≤2MB",
+    fNotes: "Notes", fActive: "Subscription active",
+    fActiveHint: "Unchecking = paused: excluded from stats and payment reminders, hidden from the calendar. Records are kept and can be resumed anytime.",
+    btnDelete: "Delete", btnCancel: "Cancel", btnSave: "Save",
+    catBuiltIn: "Built-in category", catVideo: "Video", catMusic: "Music", catCloud: "Cloud", catSoftware: "Software",
+    catNetwork: "Network", catGame: "Games", catNews: "News", catShopping: "Shopping", catOther: "Other",
   },
 };
 let LANG = localStorage.getItem("subdeck-lang");
@@ -114,8 +160,8 @@ const PALETTE = ["#ef5350", "#ab63f6", "#5c9dff", "#26a69a", "#66bb6a",
   "#ffa726", "#ff7043", "#ec407a", "#8d6e63", "#78909c"];
 const cycleLabel = (c) => t("cycle_" + c) || c;
 const CYCLE_LABEL = new Proxy({}, { get: (_, k) => cycleLabel(k) });   // 兼容旧 CYCLE_LABEL[c] 写法
-const CAT_LABEL = { video: "视频", music: "音乐", cloud: "云服务", software: "软件", network: "网络",
-  game: "游戏", news: "资讯", shopping: "购物", other: "其他" };
+const CAT_KEYS = ["video", "music", "cloud", "software", "network", "game", "news", "shopping", "other"];
+const CAT_LABEL = new Proxy({}, { get: (_, k) => t("cat" + k[0].toUpperCase() + k.slice(1)) || k });
 const SYMBOL = { CNY: "¥", USD: "$", EUR: "€", JPY: "¥", GBP: "£", KRW: "₩", HKD: "HK$", TWD: "NT$" };
 const sym = (c) => SYMBOL[c] || c + " ";
 
@@ -968,7 +1014,7 @@ function openModal(sub = null) {
     $("#f-currency").value = sub?.currency || state.settings.base_currency;
   });
   $("#f-active").checked = sub ? !!sub.active : true;   // v1.6.3 暂停/恢复
-  $("#modal-title").textContent = sub ? "编辑订阅" : "添加订阅";
+  $("#modal-title").textContent = sub ? t("modalEdit") : t("modalAdd");
   $("#f-id").value = sub?.id || "";
   $("#f-name").value = sub?.name || "";
   $("#f-amount").value = sub ? sub.amount : "";
@@ -1050,12 +1096,12 @@ async function renderRebates(subId) {
   try {
     const d = await api(`/api/subscriptions/${subId}/rebates`);
     const cur = rebateCurrency(subId);
-    if (!d.rebates.length) { list.innerHTML = `<div class="muted small">暂无回收记录</div>`; return; }
+    if (!d.rebates.length) { list.innerHTML = `<div class="muted small">${t("rebateEmpty")}</div>`; return; }
     // v1.6.20-beta.8 周期归属：本周期参与扣减，往期折叠为汇总条（对齐银行对账单的当前期明细化 + 历史收起模式）
     const row = (r, past) => `
       <div class="rebate-row${past ? " rebate-past" : ""}">
         <span class="rebate-date">${past ? fmtDateY(r.date) : fmtDate(r.date)}</span>
-        <span class="rebate-note" title="${esc(r.note)}">${esc(r.note || "回收")}${past ? `<em class="rebate-flag">上一周期</em>` : ""}</span>
+        <span class="rebate-note" title="${esc(r.note)}">${esc(r.note || t("rebateDefaultNote"))}${past ? `<em class="rebate-flag">${t("rebatePrevCycle")}</em>` : ""}</span>
         <span class="rebate-amt">-${fmtMoney(r.amount, cur)}</span>
         <button type="button" class="icon-btn" data-rebate-del="${r.id}" title="${t("actDelete")}"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 7h14M9 7V5h6v2m-7 0 1 13h6l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
       </div>`;
@@ -1063,23 +1109,23 @@ async function renderRebates(subId) {
     const pastRows = d.rebates.filter((r) => !r.in_current_cycle);
     const curBody = curRows.length
       ? curRows.map((r) => row(r, false)).join("")
-        + `<div class="rebate-row rebate-total"><span>本周期合计</span><b>${fmtMoney(d.total, cur)}</b></div>`
-      : `<div class="muted small" style="padding:4px 0;">本周期暂无回收</div>`;
+        + `<div class="rebate-row rebate-total"><span>${t("rebateCurTotal")}</span><b>${fmtMoney(d.total, cur)}</b></div>`
+      : `<div class="muted small" style="padding:4px 0;">${t("rebateCurEmpty")}</div>`;
     let html = curRows.length > REBATE_FOLD_MAX
       ? `<details class="rebate-fold rebate-fold-cur"${rebateCurOpen ? " open" : ""}>
-          <summary>本周期回收 ${curRows.length} 笔 · 合计 <b>${fmtMoney(d.total, cur)}</b><span class="fold-arrow" aria-hidden="true"></span></summary>
+          <summary>${t("rebateCurFold", curRows.length)} <b>${fmtMoney(d.total, cur)}</b><span class="fold-arrow" aria-hidden="true"></span></summary>
           ${curBody}
         </details>`
-      : `<div class="rebate-group-label">本周期</div>${curBody}`;
+      : `<div class="rebate-group-label">${t("rebateCurLabel")}</div>${curBody}`;
     if (pastRows.length) {
       html += `
       <details class="rebate-fold">
-        <summary>往期回收 ${pastRows.length} 笔 · 合计 ${fmtMoney(d.past_total, cur)}<span class="fold-arrow" aria-hidden="true"></span></summary>
+        <summary>${t("rebatePastFold", pastRows.length)} ${fmtMoney(d.past_total, cur)}<span class="fold-arrow" aria-hidden="true"></span></summary>
         ${pastRows.map((r) => row(r, true)).join("")}
       </details>`;
     }
     list.innerHTML = html;
-  } catch { list.innerHTML = `<div class="muted small">回收记录加载失败</div>`; }
+  } catch { list.innerHTML = `<div class="muted small">${t("rebateLoadFail")}</div>`; }
 }
 
 /* toggle 不冒泡，用捕获监听把本周期折叠条的展开状态带到下一次重渲染 */
@@ -1372,13 +1418,13 @@ $("#btn-login-icon-clear").addEventListener("click", async () => {
 });
 
 /* ---------------- 分类管理（v1.5.0） ---------------- */
-const BUILT_IN_CATS = Object.entries(CAT_LABEL);   // [key, label]
+const BUILT_IN_CATS = CAT_KEYS.map((k) => [k, catLabel(k)]);   // [key, label]
 
 function renderCatChips() {
   const box = $("#cat-chips");
   const custom = state.settings?.custom_categories || [];
   box.innerHTML =
-    BUILT_IN_CATS.map(([k, label]) => `<span class="chip" title="内置分类">${label}</span>`).join("") +
+    BUILT_IN_CATS.map(([k, label]) => `<span class="chip" title="${t("catBuiltIn")}">${label}</span>`).join("") +
     custom.map((c) =>
       `<span class="chip custom">${esc(c)}<button type="button" class="chip-del" data-cat="${esc(c)}" title="删除分类">✕</button></span>`
     ).join("");

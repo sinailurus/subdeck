@@ -467,108 +467,108 @@
     <input type="hidden" id="f-id">
     <div class="form-grid">
       <div class="form-row span-2">
-        <label>名称 *</label>
-        <input id="f-name" maxlength="100" placeholder="如 Netflix、iCloud+、机房托管" required>
+        <label data-i18n="fName">名称 *</label>
+        <input id="f-name" maxlength="100" data-i18n-ph="fNamePh" placeholder="如 Netflix、iCloud+、机房托管" required>
       </div>
       <div class="form-row">
-        <label>金额 *</label>
+        <label data-i18n="fAmount">金额 *</label>
         <input id="f-amount" type="number" min="0" step="0.01" inputmode="decimal" required>
       </div>
       <div class="form-row">
-        <label>币种</label>
+        <label data-i18n="fCurrency">币种</label>
         <input type="text" id="f-currency" list="currency-list" maxlength="8" autocomplete="off" spellcheck="false" placeholder="CNY / USD / USDT …">
         <datalist id="currency-list"></datalist>
-        <p class="muted small" id="f-currency-hint" style="margin-top:4px;">支持任意币种代码；无自动汇率的小众币种可在设置页手动补汇率。</p>
+        <p class="muted small" id="f-currency-hint" style="margin-top:4px;" data-i18n="fCurrencyHint">支持任意币种代码；无自动汇率的小众币种可在设置页手动补汇率。</p>
       </div>
       <div class="form-row">
-        <label>周期</label>
+        <label data-i18n="fCycle">周期</label>
         <select id="f-cycle">
-          <option value="weekly">每周</option>
-          <option value="monthly" selected>每月</option>
-          <option value="quarterly">每季度</option>
-          <option value="semiannual">每半年</option>
-          <option value="yearly">每年</option>
+          <option value="weekly" data-i18n="cycle_weekly">每周</option>
+          <option value="monthly" selected data-i18n="cycle_monthly">每月</option>
+          <option value="quarterly" data-i18n="cycle_quarterly">每季度</option>
+          <option value="semiannual" data-i18n="cycle_semiannual">每半年</option>
+          <option value="yearly" data-i18n="cycle_yearly">每年</option>
         </select>
       </div>
       <div class="form-row">
-        <label>下次扣费日 *</label>
+        <label data-i18n="fNextDate">下次扣费日 *</label>
         <input id="f-date" type="date" required>
       </div>
       <div class="form-row span-2">
-        <label>付款方式</label>
+        <label data-i18n="fPayMethod">付款方式</label>
         <div class="radio-row">
-          <label class="radio-pill"><input type="radio" name="f-pay" value="auto" checked><span>自动扣费</span></label>
-          <label class="radio-pill"><input type="radio" name="f-pay" value="manual"><span>手动付款</span></label>
+          <label class="radio-pill"><input type="radio" name="f-pay" value="auto" checked><span data-i18n="payAutoCharge">自动扣费</span></label>
+          <label class="radio-pill"><input type="radio" name="f-pay" value="manual"><span data-i18n="payManualPay">手动付款</span></label>
         </div>
       </div>
       <div class="form-row span-2">
-        <label>拼车分摊（可选）</label>
+        <label data-i18n="fShare">拼车分摊（可选）</label>
         <div class="share-editor">
-          <input id="f-share" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="人数">
-          <span class="share-unit">人均摊</span>
-          <span class="share-sep">或</span>
-          <input id="f-mypaid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="金额">
-          <span class="share-unit">实付/期</span>
+          <input id="f-share" type="number" min="0" max="99" step="1" inputmode="numeric" data-i18n-ph="fSharePhHead" placeholder="人数">
+          <span class="share-unit" data-i18n="sharePerHead">人均摊</span>
+          <span class="share-sep" data-i18n="shareOr">或</span>
+          <input id="f-mypaid" type="number" min="0" step="0.01" inputmode="decimal" data-i18n-ph="fSharePhPaid" placeholder="金额">
+          <span class="share-unit" data-i18n="shareMyPaid">实付/期</span>
         </div>
-        <p class="muted small" style="margin-top:4px;">严格平摊填总人数（含自己）；成员出的金额不一样，直接填你实际支付的部分，实付优先于人数。</p>
+        <p class="muted small" style="margin-top:4px;">data-i18n="shareHint">严格平摊填总人数（含自己）；成员出的金额不一样，直接填你实际支付的部分，实付优先于人数。</p>
       </div>
       <div class="form-row span-2" id="rebate-block" hidden>
-        <label>回收记录</label>
-        <p class="muted small" style="margin:2px 0 6px;">回收金额按计费周期摊销，冲减月均支出，并直接扣减订阅卡片上的金额。回收只作用于当前计费周期：账单日滚动开启新一轮后，往期回收自动归档，不再影响新一轮的金额。</p>
+        <label data-i18n="fRebateTitle">回收记录</label>
+        <p class="muted small" style="margin:2px 0 6px;" data-i18n="rebateIntro">回收金额按计费周期摊销，冲减月均支出，并直接扣减订阅卡片上的金额。回收只作用于当前计费周期：账单日滚动开启新一轮后，往期回收自动归档，不再影响新一轮的金额。</p>
         <div id="rebate-list"></div>
         <div class="rebate-add">
           <input id="f-rebate-date" type="date">
-          <input id="f-rebate-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="金额">
-          <input id="f-rebate-note" type="text" maxlength="100" placeholder="备注（如：转让给同事）">
-          <button type="button" id="btn-add-rebate" class="btn small ghost">记一笔</button>
+          <input id="f-rebate-amount" type="number" min="0.01" step="0.01" inputmode="decimal" data-i18n-ph="rebateAmountPh" placeholder="金额">
+          <input id="f-rebate-note" type="text" maxlength="100" data-i18n-ph="rebateNotePh" placeholder="备注（如：转让给同事）">
+          <button type="button" id="btn-add-rebate" class="btn small ghost" data-i18n="rebateAddOne">记一笔</button>
         </div>
-        <p class="muted small" style="margin-top:4px;">转让收入、中途退款都算回收，按计费周期摊销冲减月均成本。金额按订阅币种记。</p>
+        <p class="muted small" style="margin-top:4px;" data-i18n="rebateTail">转让收入、中途退款都算回收，按计费周期摊销冲减月均成本。金额按订阅币种记。</p>
       </div>
       <div class="form-row">
-        <label>分类</label>
-        <input id="f-category" list="category-list" maxlength="30" placeholder="选择或输入">
+        <label data-i18n="fCategory">分类</label>
+        <input id="f-category" list="category-list" maxlength="30" data-i18n-ph="fCategoryPh" placeholder="选择或输入">
         <datalist id="category-list">
-          <option value="video">视频</option><option value="music">音乐</option>
-          <option value="cloud">云服务</option><option value="software">软件</option>
-          <option value="network">网络</option><option value="game">游戏</option>
-          <option value="news">资讯</option><option value="shopping">购物</option>
-          <option value="other">其他</option>
+          <option value="video" data-i18n="catVideo">视频</option><option value="music" data-i18n="catMusic">音乐</option>
+          <option value="cloud" data-i18n="catCloud">云服务</option><option value="software" data-i18n="catSoftware">软件</option>
+          <option value="network" data-i18n="catNetwork">网络</option><option value="game" data-i18n="catGame">游戏</option>
+          <option value="news" data-i18n="catNews">资讯</option><option value="shopping" data-i18n="catShopping">购物</option>
+          <option value="other" data-i18n="catOther">其他</option>
         </datalist>
       </div>
       <div class="form-row">
-        <label>链接（可选）</label>
+        <label data-i18n="fUrl">链接（可选）</label>
         <input id="f-url" type="url" maxlength="300" placeholder="https://">
       </div>
       <div class="form-row span-2">
-        <label>图标</label>
+        <label data-i18n="fLogo">图标</label>
         <div class="logo-editor">
           <div id="logo-preview" class="logo-avatar">S</div>
           <div class="logo-actions">
             <label class="btn small">
               <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4L8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              上传图片
+              <span data-i18n="logoUpload">上传图片</span>
               <input type="file" id="f-logo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden>
             </label>
-            <button type="button" id="btn-clear-logo" class="btn small ghost">恢复字母头像</button>
-            <p class="muted small">支持 PNG / JPG / WebP，≤2MB</p>
+            <button type="button" id="btn-clear-logo" class="btn small ghost" data-i18n="logoReset">恢复字母头像</button>
+            <p class="muted small" data-i18n="logoLimit">支持 PNG / JPG / WebP，≤2MB</p>
           </div>
         </div>
         <div class="swatches" id="color-swatches"></div>
       </div>
       <div class="form-row span-2">
-        <label>备注</label>
+        <label data-i18n="fNotes">备注</label>
         <textarea id="f-notes" rows="2" maxlength="500"></textarea>
       </div>
       <div class="form-row span-2">
-        <label class="check-row"><input type="checkbox" id="f-active" checked> 订阅进行中</label>
-        <p class="muted small">取消勾选 = 暂停：不进统计与待付款提醒、从日历消失，但保留记录，随时可恢复。</p>
+        <label class="check-row"><input type="checkbox" id="f-active" checked> <span data-i18n="fActive">订阅进行中</span></label>
+        <p class="muted small" data-i18n="fActiveHint">取消勾选 = 暂停：不进统计与待付款提醒、从日历消失，但保留记录，随时可恢复。</p>
       </div>
     </div>
     <div class="modal-foot">
-      <button type="button" id="btn-delete" class="btn danger hidden">删除</button>
+      <button type="button" id="btn-delete" class="btn danger hidden" data-i18n="btnDelete">删除</button>
       <div class="foot-right">
-        <button type="button" id="btn-cancel" class="btn ghost">取消</button>
-        <button type="submit" class="btn primary">保存</button>
+        <button type="button" id="btn-cancel" class="btn ghost" data-i18n="btnCancel">取消</button>
+        <button type="submit" class="btn primary" data-i18n="btnSave">保存</button>
       </div>
     </div>
   </form>
