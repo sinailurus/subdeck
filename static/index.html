@@ -22,10 +22,10 @@
     <div class="login-logo" id="login-logo">S</div>
     <h1 id="login-title">SubDeck</h1>
     <p id="login-welcome" class="login-welcome muted hidden"></p>
-    <p class="muted">请输入访问密码</p>
-    <input type="password" id="login-password" placeholder="密码" autocomplete="current-password" required>
-    <button type="submit" class="btn primary">进入</button>
-    <p id="login-error" class="login-error hidden">密码错误，请重试</p>
+    <p class="muted" data-i18n="loginPrompt">请输入访问密码</p>
+    <input type="password" id="login-password" data-i18n-ph="loginPh" placeholder="密码" autocomplete="current-password" required>
+    <button type="submit" class="btn primary" data-i18n="loginBtn">进入</button>
+    <p id="login-error" class="login-error hidden" data-i18n="loginFailStatic">密码错误，请重试</p>
   </form>
 </div>
 
@@ -33,7 +33,7 @@
 <div id="app-view" class="app hidden">
   <header class="topbar">
     <div class="topbar-brand"><span class="brand-mark" id="brand-mark">S</span><span id="brand-name">SubDeck</span></div>
-    <nav class="topnav" aria-label="主导航">
+    <nav class="topnav" aria-label="主导航" title="主导航">
       <button data-nav="dashboard" class="nav-btn" data-i18n="navDashboard">概览</button>
       <button data-nav="subs" class="nav-btn" data-i18n="navSubs">订阅</button>
       <button data-nav="calendar" class="nav-btn" data-i18n="navCalendar">日历</button>
@@ -153,41 +153,41 @@
     <!-- 设置 -->
     <section id="view-settings" class="view hidden">
             <nav class="settings-nav" id="settings-nav" aria-label="设置分类导航">
-        <a href="#sett-appearance">外观</a>
-        <a href="#sett-login">登录页</a>
-        <a href="#sett-categories">分类管理</a>
-        <a href="#sett-basic">基本设置</a>
-        <a href="#panel-custom-rates">手动汇率</a>
-        <a href="#sett-mail">邮箱提醒</a>
-        <a href="#sett-rates">汇率数据</a>
-        <a href="#sett-calendar">日历订阅</a>
-        <a href="#sett-backup">数据备份</a>
-        <a href="#sett-account">账号</a>
-        <a href="#sett-about">关于</a>
+        <a href="#sett-appearance" data-i18n="navAppearance">外观</a>
+        <a href="#sett-login" data-i18n="navLogin">登录页</a>
+        <a href="#sett-categories" data-i18n="navCategories">分类管理</a>
+        <a href="#sett-basic" data-i18n="navBasic">基本设置</a>
+        <a href="#panel-custom-rates" data-i18n="navManualRates">手动汇率</a>
+        <a href="#sett-mail" data-i18n="navMail">邮箱提醒</a>
+        <a href="#sett-rates" data-i18n="navRates">汇率数据</a>
+        <a href="#sett-calendar" data-i18n="navIcs">日历订阅</a>
+        <a href="#sett-backup" data-i18n="navBackup">数据备份</a>
+        <a href="#sett-account" data-i18n="navAccount">账号</a>
+        <a href="#sett-about" data-i18n="navAbout">关于</a>
       </nav>
       <div class="settings-panels">
 <div class="panel" id="sett-appearance">
-        <h2>外观</h2>
-        <p class="muted small">所有外观设置保存到服务端，手机 / 电脑 / 平板访问时自动同步，无需逐台设置。</p>
+        <h2 data-i18n="navAppearance">外观</h2>
+        <p class="muted small" data-i18n="hintAppearance">所有外观设置保存到服务端，手机 / 电脑 / 平板访问时自动同步，无需逐台设置。</p>
         <div class="form-row">
-          <label>主题色</label>
+          <label data-i18n="lblThemeColor">主题色</label>
           <div class="swatches" id="theme-swatches"></div>
           <div class="color-input-row">
-            <input type="text" id="theme-color-input" placeholder="自定义 #RRGGBB" maxlength="7" spellcheck="false">
-            <button type="button" id="btn-theme-reset" class="btn small ghost">恢复默认</button>
+            <input type="text" id="theme-color-input" data-i18n-ph="phCustomColor" placeholder="自定义 #RRGGBB" maxlength="7" spellcheck="false">
+            <button type="button" id="btn-theme-reset" class="btn small ghost" data-i18n="btnResetDefault">恢复默认</button>
           </div>
         </div>
         <div class="form-row">
-          <label>界面风格</label>
+          <label data-i18n="lblSkin">界面风格</label>
           <div class="radio-row" id="skin-row">
-            <label class="radio-pill"><input type="radio" name="set-skin" value="solid"><span>实色</span></label>
-            <label class="radio-pill"><input type="radio" name="set-skin" value="glass"><span>点缀玻璃</span></label>
-            <label class="radio-pill"><input type="radio" name="set-skin" value="glassplus"><span>重度玻璃 · 实验</span></label>
+            <label class="radio-pill"><input type="radio" name="set-skin" value="solid"><span data-i18n="skinSolid">实色</span></label>
+            <label class="radio-pill"><input type="radio" name="set-skin" value="glass"><span data-i18n="skinGlass">点缀玻璃</span></label>
+            <label class="radio-pill"><input type="radio" name="set-skin" value="glassplus"><span data-i18n="skinGlassPlus">重度玻璃 · 实验</span></label>
           </div>
-          <p class="muted small">点缀玻璃：背景柔和色晕 + 卡片实色，最稳；重度玻璃：卡片半透明毛玻璃，可与背景图搭配使用。</p>
+          <p class="muted small" data-i18n="hintSkin">点缀玻璃：背景柔和色晕 + 卡片实色，最稳；重度玻璃：卡片半透明毛玻璃，可与背景图搭配使用。</p>
         </div>
         <div class="form-row">
-          <label>背景图</label>
+          <label data-i18n="lblBgImage">背景图</label>
           <div class="bg-editor">
             <div class="preset-row" id="bg-presets">
               <button type="button" class="preset-swatch" data-preset="preset:aurora" style="background-image:url('/assets/bg/aurora.jpg')" title="极光"></button>
@@ -195,207 +195,207 @@
               <button type="button" class="preset-swatch" data-preset="preset:sunset" style="background-image:url('/assets/bg/sunset.jpg')" title="日落"></button>
               <button type="button" class="preset-swatch preset-none" data-preset="" title="无背景"></button>
             </div>
-            <div class="bg-preview" id="bg-preview">未设置</div>
+            <div class="bg-preview" id="bg-preview" data-i18n="bgNotSet">未设置</div>
             <div class="logo-actions">
               <label class="btn small">
                 <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4L8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                上传自定义背景
+                <span data-i18n="btnUploadBg">上传自定义背景</span>
                 <input type="file" id="set-bg-file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden>
               </label>
-              <button type="button" id="btn-bg-clear" class="btn small ghost">关闭背景图</button>
+              <button type="button" id="btn-bg-clear" class="btn small ghost" data-i18n="btnDisableBg">关闭背景图</button>
             </div>
             <div class="mask-row" id="mask-row">
-              <label class="muted small">遮罩浓度</label>
+              <label class="muted small" data-i18n="lblMask">遮罩浓度</label>
               <input type="range" id="bg-mask" min="0" max="85" step="5">
               <span class="muted small" id="bg-mask-value">35%</span>
             </div>
-            <p class="muted small">预设点击即用；上传会自动压缩（长边 ≤1920）。搭配「重度玻璃」风格：背景透过毛玻璃卡片更有层次。</p>
+            <p class="muted small" data-i18n="hintBg">预设点击即用；上传会自动压缩（长边 ≤1920）。搭配「重度玻璃」风格：背景透过毛玻璃卡片更有层次。</p>
           </div>
         </div>
         <div class="form-row">
-          <label>应用名称</label>
+          <label data-i18n="lblAppName">应用名称</label>
           <div class="color-input-row">
             <input type="text" id="set-app-name" maxlength="12" placeholder="SubDeck">
-            <button type="button" id="btn-name-reset" class="btn small ghost">恢复默认</button>
+            <button type="button" id="btn-name-reset" class="btn small ghost" data-i18n="btnResetDefault">恢复默认</button>
           </div>
-          <p class="muted small">顶栏与标签页即时生效（≤12 字）。手机主屏图标名称需重新添加快捷方式后更新。</p>
+          <p class="muted small" data-i18n="hintAppName">顶栏与标签页即时生效（≤12 字）。手机主屏图标名称需重新添加快捷方式后更新。</p>
         </div>
         <div class="form-row">
-          <label>品牌图标</label>
+          <label data-i18n="lblBrandIcon">品牌图标</label>
           <div class="bg-editor">
             <div class="brand-icon-preview brand-mark" id="icon-preview">S</div>
             <div class="logo-actions">
               <label class="btn small">
                 <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4L8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                上传图标
+                <span data-i18n="btnUploadIcon">上传图标</span>
                 <input type="file" id="set-icon-file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden>
               </label>
-              <button type="button" id="btn-icon-clear" class="btn small ghost">恢复默认 S</button>
+              <button type="button" id="btn-icon-clear" class="btn small ghost" data-i18n="btnIconReset">恢复默认 S</button>
             </div>
-            <p class="muted small">顶栏 / 登录页 / 浏览器标签 / 主屏图标同步更换。建议方形图，≤2MB。</p>
+            <p class="muted small" data-i18n="hintIcon">顶栏 / 登录页 / 浏览器标签 / 主屏图标同步更换。建议方形图，≤2MB。</p>
           </div>
         </div>
       </div>
       <div class="panel" id="sett-login">
-        <h2>登录页</h2>
-        <p class="muted small">登录页独立于主应用外观：标题、欢迎语与背景在此单独设置，保存后退出登录即可查看效果。<strong>背景图与欢迎语登录前公开可见，请勿使用含隐私内容的图片。</strong>浏览器标签标题仍跟随应用名。</p>
+        <h2 data-i18n="navLogin">登录页</h2>
+        <p class="muted small" data-i18n="hintLogin">登录页独立于主应用外观：标题、欢迎语与背景在此单独设置，保存后退出登录即可查看效果。<strong>背景图与欢迎语登录前公开可见，请勿使用含隐私内容的图片。</strong>浏览器标签标题仍跟随应用名。</p>
         <div class="form-row">
-          <label>登录页标题（留空 = 跟随应用名）</label>
+          <label data-i18n="lblLoginTitle">登录页标题（留空 = 跟随应用名）</label>
           <input type="text" id="f-login-title" maxlength="24" placeholder="跟随应用名">
         </div>
         <div class="form-row">
-          <label>欢迎语（可选，留空隐藏）</label>
+          <label data-i18n="lblWelcome">欢迎语（可选，留空隐藏）</label>
           <input type="text" id="f-login-welcome" maxlength="40" placeholder="统一管理订阅，请登录继续">
         </div>
         <div class="form-row">
-          <label>背景（主题渐变 / 内置预设 / 自定义图片，预设与主应用共用）</label>
+          <label data-i18n="lblLoginBg">背景（主题渐变 / 内置预设 / 自定义图片，预设与主应用共用）</label>
           <div class="bg-picker" id="login-bg-picker">
-            <button type="button" class="bg-card bg-grad" data-bg="" title="主题渐变（默认）"><span class="bg-name">主题渐变</span></button>
-            <button type="button" class="bg-card bg-aurora" data-bg="preset:aurora" title="极光"><span class="bg-name">极光</span></button>
-            <button type="button" class="bg-card bg-candy" data-bg="preset:candy" title="糖果"><span class="bg-name">糖果</span></button>
-            <button type="button" class="bg-card bg-sunset" data-bg="preset:sunset" title="日落"><span class="bg-name">日落</span></button>
+            <button type="button" class="bg-card bg-grad" data-bg="" title="主题渐变（默认）"><span class="bg-name" data-i18n="bgGrad">主题渐变</span></button>
+            <button type="button" class="bg-card bg-aurora" data-bg="preset:aurora" title="极光"><span class="bg-name" data-i18n="bgAurora">极光</span></button>
+            <button type="button" class="bg-card bg-candy" data-bg="preset:candy" title="糖果"><span class="bg-name" data-i18n="bgCandy">糖果</span></button>
+            <button type="button" class="bg-card bg-sunset" data-bg="preset:sunset" title="日落"><span class="bg-name" data-i18n="bgSunset">日落</span></button>
             <label class="bg-card bg-upload" title="上传自定义图片">
               <input type="file" id="login-bg-file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden>
-              <span class="bg-name">自定义</span>
+              <span class="bg-name" data-i18n="bgCustom">自定义</span>
             </label>
-            <button type="button" class="bg-card bg-none" data-bg="none" title="无背景"><span class="bg-name">无背景</span></button>
+            <button type="button" class="bg-card bg-none" data-bg="none" title="无背景"><span class="bg-name" data-i18n="bgNone">无背景</span></button>
           </div>
           <div class="upload-line hidden" id="login-bg-upload-line">
             <span class="muted small" id="login-bg-upload-name">—</span>
-            <button type="button" id="btn-login-bg-clear" class="btn small ghost danger-text">删除图片</button>
+            <button type="button" id="btn-login-bg-clear" class="btn small ghost danger-text" data-i18n="btnDeleteImage">删除图片</button>
           </div>
           <div class="mask-row" id="login-mask-row">
-            <label class="muted small">图片遮罩</label>
+            <label class="muted small" data-i18n="lblImageMask">图片遮罩</label>
             <input type="range" id="login-mask" min="0" max="80" step="5">
             <span class="muted small" id="login-mask-value">45%</span>
           </div>
-          <p class="muted small">遮罩压深背景图，保证卡片文字可读；仅自定义图片时有效。</p>
+          <p class="muted small" data-i18n="hintLoginMask">遮罩压深背景图，保证卡片文字可读；仅自定义图片时有效。</p>
         </div>
         <div class="form-row">
-          <label>登录页图标</label>
+          <label data-i18n="lblLoginIcon">登录页图标</label>
           <div class="bg-editor">
             <div class="brand-icon-preview brand-mark" id="login-icon-preview">S</div>
             <div class="logo-actions">
               <label class="btn small">
                 <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4L8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                上传/替换
+                <span data-i18n="btnUploadReplace">上传/替换</span>
                 <input type="file" id="login-icon-file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden>
               </label>
-              <button type="button" id="btn-login-icon-clear" class="btn small ghost">删除，恢复跟随</button>
+              <button type="button" id="btn-login-icon-clear" class="btn small ghost" data-i18n="btnDeleteFollow">删除，恢复跟随</button>
             </div>
-            <p class="muted small">优先级：登录页图标 → 品牌图标 → 标题首字母。方形图 ≤2MB。</p>
+            <p class="muted small" data-i18n="hintLoginIcon">优先级：登录页图标 → 品牌图标 → 标题首字母。方形图 ≤2MB。</p>
           </div>
         </div>
-        <button id="btn-save-login" class="btn primary">保存登录页设置</button>
+        <button id="btn-save-login" class="btn primary" data-i18n="btnSaveLogin">保存登录页设置</button>
       </div>
       <div class="panel" id="sett-categories">
-        <h2>分类管理</h2>
-        <p class="muted small">为订阅表单的分类候选添加自定义条目（每个 ≤12 字，最多 20 个）。内置分类不可删除；删除自定义分类不影响已有订阅，其分类照常显示。</p>
+        <h2 data-i18n="navCategories">分类管理</h2>
+        <p class="muted small" data-i18n="hintCategories">为订阅表单的分类候选添加自定义条目（每个 ≤12 字，最多 20 个）。内置分类不可删除；删除自定义分类不影响已有订阅，其分类照常显示。</p>
         <div class="chips" id="cat-chips"></div>
         <div class="form-row form-inline">
-          <input type="text" id="f-new-cat" maxlength="12" placeholder="输入新分类，回车或点击添加">
-          <button type="button" id="btn-add-cat" class="btn primary">添加</button>
+          <input type="text" id="f-new-cat" maxlength="12" data-i18n-ph="phNewCat" placeholder="输入新分类，回车或点击添加">
+          <button type="button" id="btn-add-cat" class="btn primary" data-i18n="btnAddShort">添加</button>
         </div>
       </div>
       <div class="panel" id="sett-basic">
-        <h2>基本设置</h2>
+        <h2 data-i18n="navBasic">基本设置</h2>
         <div class="form-row">
-          <label>基准币种（统计折算用）</label>
+          <label data-i18n="lblBase">基准币种（统计折算用）</label>
           <select id="set-base-currency"></select>
         </div>
         <div class="form-row">
-          <label>提前提醒天数（待付款区）</label>
+          <label data-i18n="lblRemindDays">提前提醒天数（待付款区）</label>
           <input type="number" id="set-remind-days" min="0" max="90">
         </div>
         <div class="form-row">
-          <label>界面语言 / Language</label>
+          <label data-i18n="lblLang">界面语言 / Language</label>
           <select id="f-lang">
             <option value="zh">中文</option>
             <option value="en">English</option>
           </select>
         </div>
-        <button id="btn-save-settings" class="btn primary">保存设置</button>
+        <button id="btn-save-settings" class="btn primary" data-i18n="btnSaveSettings">保存设置</button>
       </div>
       <div class="panel" id="panel-custom-rates" style="display:none;">
-        <h2>手动汇率</h2>
-        <p class="muted small">为没有自动汇率的小众币种手动指定汇率（1 单位该币种 = 多少基准币种），设置后计入统计。<strong>手动汇率不会随行情自动更新</strong>；若该币种日后出现自动汇率，自动值将接管，手动值仅作备用。</p>
+        <h2 data-i18n="navManualRates">手动汇率</h2>
+        <p class="muted small" data-i18n="hintManualRates">为没有自动汇率的小众币种手动指定汇率（1 单位该币种 = 多少基准币种），设置后计入统计。<strong>手动汇率不会随行情自动更新</strong>；若该币种日后出现自动汇率，自动值将接管，手动值仅作备用。</p>
         <div id="custom-rates-missing" style="display:none;">
-          <p class="muted small" style="margin-top:8px;"><strong id="custom-rates-missing-title">以下币种暂未计入统计</strong></p>
+          <p class="muted small" style="margin-top:8px;"><strong id="custom-rates-missing-title" data-i18n="crMissingTitle">以下币种暂未计入统计</strong></p>
           <div id="custom-rates-missing-list" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
         <div id="custom-rates-active" style="display:none;">
-          <p class="muted small" style="margin-top:8px;"><strong>已生效</strong></p>
+          <p class="muted small" style="margin-top:8px;"><strong data-i18n="crActiveTitle">已生效</strong></p>
           <div id="custom-rates-active-list" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
-        <p class="muted small" style="margin-top:10px;border-left:3px solid var(--accent,#49B3FC);padding-left:8px;">更改基准币种时，手动汇率会自动清空并提示重新填写，避免用旧汇率算错账。</p>
+        <p class="muted small" style="margin-top:10px;border-left:3px solid var(--accent,#49B3FC);padding-left:8px;" data-i18n="hintBaseChange">更改基准币种时，手动汇率会自动清空并提示重新填写，避免用旧汇率算错账。</p>
       </div>
       <div class="panel" id="sett-mail">
-        <h2>邮箱提醒</h2>
-        <p class="muted small">每天到设定时间自动检查未来 <strong id="notify-lead-preview">3</strong> 天内到期的订阅，汇总成一封邮件发送；同一账单日只提醒一次。国内邮箱（QQ / 163 等）请使用「授权码」而非登录密码。不知道授权码在哪拿？<button type="button" class="doc-link" id="link-smtp-guide">看各邮箱获取教程</button></p>
-        <label class="check-row"><input type="checkbox" id="f-notify-enabled"> 启用邮箱提醒</label>
+        <h2 data-i18n="navMail">邮箱提醒</h2>
+        <p class="muted small"><span data-i18n="hintMail">每天到设定时间自动检查未来</span> <strong id="notify-lead-preview">3</strong> <span data-i18n="hintMailPost">天内到期的订阅，汇总成一封邮件发送；同一账单日只提醒一次。国内邮箱（QQ / 163 等）请使用「授权码」而非登录密码。不知道授权码在哪拿？</span><button type="button" class="doc-link" id="link-smtp-guide" data-i18n="smtpGuideBtn">看各邮箱获取教程</button></p>
+        <label class="check-row"><input type="checkbox" id="f-notify-enabled"> <span data-i18n="lblNotifyEnable">启用邮箱提醒</span></label>
         <div class="form-row">
-          <label>收件邮箱（多个用逗号分隔）</label>
+          <label data-i18n="lblNotifyEmails">收件邮箱（多个用逗号分隔）</label>
           <input type="text" id="f-notify-emails" placeholder="you@qq.com, other@163.com" autocomplete="off">
         </div>
         <div class="form-row form-inline">
-          <label>提前天数（1-30）</label>
+          <label data-i18n="lblLeadDays">提前天数（1-30）</label>
           <input type="number" id="f-notify-lead" min="1" max="30" value="3">
-          <label>每天发送时间（0-23 点）</label>
+          <label data-i18n="lblSendHour">每天发送时间（0-23 点）</label>
           <input type="number" id="f-notify-hour" min="0" max="23" value="8">
         </div>
         <div class="form-row">
-          <label>SMTP 服务器</label>
+          <label data-i18n="lblSmtpHost">SMTP 服务器</label>
           <input type="text" id="f-smtp-host" placeholder="smtp.qq.com" autocomplete="off">
         </div>
         <div class="form-row form-inline">
-          <label>端口</label>
+          <label data-i18n="lblPort">端口</label>
           <input type="number" id="f-smtp-port" min="1" max="65535" value="465">
-          <label class="check-row"><input type="checkbox" id="f-smtp-ssl" checked> SSL 加密</label>
+          <label class="check-row"><input type="checkbox" id="f-smtp-ssl" checked> <span data-i18n="lblSSL">SSL 加密</span></label>
         </div>
         <div class="form-row">
-          <label>发件邮箱（SMTP 用户名）</label>
+          <label data-i18n="lblSmtpUser">发件邮箱（SMTP 用户名）</label>
           <input type="text" id="f-smtp-user" placeholder="you@qq.com" autocomplete="off">
         </div>
         <div class="form-row">
-          <label>SMTP 授权码</label>
+          <label data-i18n="lblSmtpPass">SMTP 授权码</label>
           <input type="password" id="f-smtp-pass" placeholder="邮箱的授权码，不是登录密码" autocomplete="new-password">
         </div>
         <div class="btn-row">
-          <button id="btn-save-notify" class="btn primary">保存提醒设置</button>
-          <button id="btn-test-notify" class="btn">发送测试邮件</button>
+          <button id="btn-save-notify" class="btn primary" data-i18n="btnSaveNotify">保存提醒设置</button>
+          <button id="btn-test-notify" class="btn" data-i18n="btnTestNotify">发送测试邮件</button>
         </div>
         <p id="notify-test-result" class="muted small hidden"></p>
       </div>
       <div class="panel" id="sett-rates">
-        <h2>汇率数据</h2>
-        <p class="muted small">数据来源：欧洲央行参考汇率（主源 frankfurter.dev，失败自动切换备用源，均免费）。<span id="rates-status"></span></p>
-        <button id="btn-refresh-rates" class="btn">立即刷新汇率</button>
+        <h2 data-i18n="navRates">汇率数据</h2>
+        <p class="muted small"><span data-i18n="hintRates">数据来源：欧洲央行参考汇率（主源 frankfurter.dev，失败自动切换备用源，均免费）。</span><span id="rates-status"></span></p>
+        <button id="btn-refresh-rates" class="btn" data-i18n="btnRefreshRates">立即刷新汇率</button>
       </div>
       <div class="panel" id="sett-calendar">
-        <h2>日历订阅</h2>
-        <p class="muted small">把下面的链接添加到手机/电脑的日历 App（如系统日历 → 添加订阅日历），扣费日会自动出现在日历里。</p>
-        <div class="ics-row"><input id="ics-url" readonly><button id="btn-copy-ics" class="btn">复制</button></div>
-        <p class="muted small">点击上方输入框会自动全选完整链接；推荐直接点「复制」按钮，再把完整链接粘贴到支持订阅的日历 App 中。若日历 App 不支持 URL 订阅或导入失败，可在浏览器打开链接下载 .ics 文件，再通过日历的「导入」功能一次性导入。链接长期有效，含访问令牌，等同密码，请勿公开分享；若怀疑泄露，可点下方按钮重置。</p>
-        <div style="margin-top:8px;"><button id="btn-reset-ics" class="btn danger">重置链接</button></div>
+        <h2 data-i18n="navIcs">日历订阅</h2>
+        <p class="muted small" data-i18n="hintIcs1">把下面的链接添加到手机/电脑的日历 App（如系统日历 → 添加订阅日历），扣费日会自动出现在日历里。</p>
+        <div class="ics-row"><input id="ics-url" readonly><button id="btn-copy-ics" class="btn" data-i18n="btnCopy">复制</button></div>
+        <p class="muted small" data-i18n="hintIcs2">点击上方输入框会自动全选完整链接；推荐直接点「复制」按钮，再把完整链接粘贴到支持订阅的日历 App 中。若日历 App 不支持 URL 订阅或导入失败，可在浏览器打开链接下载 .ics 文件，再通过日历的「导入」功能一次性导入。链接长期有效，含访问令牌，等同密码，请勿公开分享；若怀疑泄露，可点下方按钮重置。</p>
+        <div style="margin-top:8px;"><button id="btn-reset-ics" class="btn danger" data-i18n="btnResetIcs">重置链接</button></div>
       </div>
       <div class="panel" id="sett-backup">
-        <h2>数据备份</h2>
-        <p class="muted small">导出订阅与全部设置的备份包，或从备份包还原。导入为覆盖式：导入前自动留档，可一键回滚到导入前。</p>
+        <h2 data-i18n="navBackup">数据备份</h2>
+        <p class="muted small" data-i18n="hintBackup">导出订阅与全部设置的备份包，或从备份包还原。导入为覆盖式：导入前自动留档，可一键回滚到导入前。</p>
         <div class="btn-row" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
-          <button id="btn-export" class="btn">导出备份包</button>
-          <button id="btn-import" class="btn">导入备份包</button>
-          <button id="btn-rollback" class="btn ghost hidden">回滚上次导入</button>
+          <button id="btn-export" class="btn" data-i18n="btnExport">导出备份包</button>
+          <button id="btn-import" class="btn" data-i18n="btnImport">导入备份包</button>
+          <button id="btn-rollback" class="btn ghost hidden" data-i18n="btnRollback">回滚上次导入</button>
         </div>
         <input type="file" id="import-file" accept=".zip,application/zip" class="hidden">
         <p id="backup-note" class="muted small" style="margin-top:8px;"></p>
       </div>
       <div class="panel" id="sett-account">
-        <h2>账号</h2>
-        <button id="btn-logout" class="btn danger hidden">退出登录</button>
+        <h2 data-i18n="navAccount">账号</h2>
+        <button id="btn-logout" class="btn danger hidden" data-i18n="btnLogout">退出登录</button>
         <p id="auth-note" class="muted small"></p>
       </div>
       <div class="panel about" id="sett-about">
-        <h2>关于</h2>
+        <h2 data-i18n="navAbout">关于</h2>
         <p class="muted small">SubDeck <span id="about-version"></span> · PolyForm NC 1.0.0<br>
         本项目在开发过程中使用了 AI 辅助，版权与最终决定权归仓库所有者。<br>
         <a href="/assets/privacy-policy.html" target="_blank" rel="noopener">隐私政策</a> ·

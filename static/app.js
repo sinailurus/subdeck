@@ -18,6 +18,73 @@ const STR = {
     noPending: "近几天没有需要付款的订阅 🎉",
     noSubs: "还没有订阅，点「添加订阅」开始记录", noSubsHome: "还没有订阅，去「订阅」页点「添加订阅」开始记录",
     loginFail: "密码错误，请重试", logoutOk: "已退出登录",
+    loginPrompt: "请输入访问密码", loginPh: "密码", loginBtn: "进入", loginFailStatic: "密码错误，请重试",
+    loginErrorFail: "登录失败，请重试",
+    noAuthNote: "当前未启用密码保护（.env 中 AUTH_PASSWORD 为空）。若会暴露到公网，建议设置密码。",
+    helpLoading: "加载中…", helpLoadFail: "教程加载失败，请检查服务是否正常后重试：",
+    notSynced: "未同步", docTitleSuffix: "订阅管理",
+    saveFirstRebate: "请先保存订阅，再管理回收记录", rebateDeleted: "已删除",
+    rebateDelFail: "删除失败：", saveFirstRebate2: "请先保存订阅，再记回收",
+    rebateNeedDateAmt: "请填写回收日期和金额", rebateSaved: "回收已记入", rebateSaveFail: "记入失败：",
+    subSaveFail: "保存失败：", rateStatusUpd: (d) => `上次更新：${d}。`, rateStatusNone: "尚未同步过汇率。",
+    crMissingTitle2: (n) => `以下 ${n} 个币种暂未计入统计（无汇率）`, crConvert: "折算",
+    crAutoTaken: "自动汇率已接管", crManual: "手动 · 不自动更新", crRemove: "移除",
+    crNeedPositive: "请输入大于 0 的汇率", crSetOk: (a, b) => `已设置 1 ${a} = ${b}`, crRemoveOk: (c) => `已移除 ${c} 的手动汇率`,
+    loginBgSaved: "登录页背景已更新，退出登录即可查看", loginMaskSaved: "遮罩已保存",
+    loginBgUploadFail: "上传失败：", loginBgRemoved: "已删除自定义背景，恢复主题渐变",
+    loginBgDelFail: "删除失败：", loginSaved: "登录页设置已保存，退出登录即可查看",
+    loginIconSaved: "登录页图标已更新，退出登录即可查看",
+    loginIconRemoved: "已删除登录页图标，恢复跟随品牌图标 / 首字母",
+    catDelTitle: "删除分类", catExists: "分类已存在", catMax20: "自定义分类最多 20 个",
+    catAdded: (n) => `已添加分类「${n}」`, catDeleted: (c) => `已删除分类「${c}」，已有订阅不受影响`,
+    bgNoImage: "未设置背景图", themeDefaultBlue: "默认蓝",
+    baseCurrencySwitched: (c) => `基准币种已切换为 ${c}，手动汇率已清空（如有请重新填写）`,
+    notifySavedOn: "提醒设置已保存，将按计划自动发送", notifySavedOff: "已保存（当前未启用）",
+    testMailSending: "正在发送测试邮件…",
+    icsResetOk: "已重置，请用新链接重新订阅日历", icsResetFail: "重置失败，请重试",
+    loadFailPrefix: "加载失败：", opFailPrefix: "操作失败：",
+    exportOkSensitive: "导出成功：文件含授权码等隐私敏感信息，请妥善保管", exportOkClean: "导出成功：已剔除敏感信息",
+    exportFail: "导出失败，请重试",
+    importConfirm: (fn) => `导入将覆盖当前全部订阅与设置（图片以备份包为准）。\n导入前会自动留档，可一键回滚到导入前。\n\n确定导入 ${fn} ？`,
+    importOkSensitive: "导入成功（备份包含敏感信息）", importOkClean: "导入成功（备份包不含敏感信息，相关设置保留本地现状）",
+    importFail: "导入失败：", rollbackConfirm: "回滚将恢复到最近一次导入前的状态（回滚后存档作废）。确定？",
+    rollbackOk: "已回滚到导入前", rollbackFail: "回滚失败：", loginUploadFail: "上传失败：",
+    navAppearance: "外观", navLogin: "登录页", navCategories: "分类管理", navBasic: "基本设置",
+    navManualRates: "手动汇率", navMail: "邮箱提醒", navRates: "汇率数据", navIcs: "日历订阅",
+    navBackup: "数据备份", navAccount: "账号", navAbout: "关于",
+    lblBase: "基准币种（统计折算用）", lblRemindDays: "提前提醒天数（待付款区）", lblLang: "界面语言 / Language",
+    btnSaveSettings: "保存设置", lblThemeColor: "主题色", phCustomColor: "自定义 #RRGGBB",
+    btnResetDefault: "恢复默认", lblSkin: "界面风格", skinSolid: "实色", skinGlass: "点缀玻璃", skinGlassPlus: "重度玻璃 · 实验",
+    lblBgImage: "背景图", bgNotSet: "未设置", btnUploadBg: "上传自定义背景", btnDisableBg: "关闭背景图", lblMask: "遮罩浓度",
+    lblAppName: "应用名称", lblBrandIcon: "品牌图标", btnUploadIcon: "上传图标", btnIconReset: "恢复默认 S",
+    lblLoginTitle: "登录页标题（留空 = 跟随应用名）", lblWelcome: "欢迎语（可选，留空隐藏）",
+    lblLoginBg: "背景（主题渐变 / 内置预设 / 自定义图片，预设与主应用共用）",
+    bgGrad: "主题渐变", bgAurora: "极光", bgCandy: "糖果", bgSunset: "日落", bgCustom: "自定义", bgNone: "无背景",
+    btnDeleteImage: "删除图片", lblImageMask: "图片遮罩", lblLoginIcon: "登录页图标",
+    btnUploadReplace: "上传/替换", btnDeleteFollow: "删除，恢复跟随", btnSaveLogin: "保存登录页设置",
+    phNewCat: "输入新分类，回车或点击添加", btnAddShort: "添加",
+    smtpGuideBtn: "看各邮箱获取教程", lblNotifyEnable: "启用邮箱提醒", lblNotifyEmails: "收件邮箱（多个用逗号分隔）",
+    lblLeadDays: "提前天数（1-30）", lblSendHour: "每天发送时间（0-23 点）", lblSmtpHost: "SMTP 服务器",
+    lblPort: "端口", lblSSL: "SSL 加密", lblSmtpUser: "发件邮箱（SMTP 用户名）", lblSmtpPass: "SMTP 授权码",
+    btnSaveNotify: "保存提醒设置", btnTestNotify: "发送测试邮件", btnRefreshRates: "立即刷新汇率",
+    btnCopy: "复制", btnResetIcs: "重置链接", btnExport: "导出备份包", btnImport: "导入备份包",
+    btnRollback: "回滚上次导入", btnLogout: "退出登录", crMissingTitle: "以下币种暂未计入统计", crActiveTitle: "已生效",
+    hintAppearance: "所有外观设置保存到服务端，手机 / 电脑 / 平板访问时自动同步，无需逐台设置。",
+    hintSkin: "点缀玻璃：背景柔和色晕 + 卡片实色，最稳；重度玻璃：卡片半透明毛玻璃，可与背景图搭配使用。",
+    hintBg: "预设点击即用；上传会自动压缩（长边 ≤1920）。搭配「重度玻璃」风格：背景透过毛玻璃卡片更有层次。",
+    hintAppName: "顶栏与标签页即时生效（≤12 字）。手机主屏图标名称需重新添加快捷方式后更新。",
+    hintIcon: "顶栏 / 登录页 / 浏览器标签 / 主屏图标同步更换。建议方形图，≤2MB。",
+    hintLogin: "登录页独立于主应用外观：标题、欢迎语与背景在此单独设置，保存后退出登录即可查看效果。背景图与欢迎语登录前公开可见，请勿使用含隐私内容的图片。浏览器标签标题仍跟随应用名。",
+    hintLoginMask: "遮罩压深背景图，保证卡片文字可读；仅自定义图片时有效。",
+    hintLoginIcon: "优先级：登录页图标 → 品牌图标 → 标题首字母。方形图 ≤2MB。",
+    hintCategories: "为订阅表单的分类候选添加自定义条目（每个 ≤12 字，最多 20 个）。内置分类不可删除；删除自定义分类不影响已有订阅，其分类照常显示。",
+    hintManualRates: "为没有自动汇率的小众币种手动指定汇率（1 单位该币种 = 多少基准币种），设置后计入统计。手动汇率不会随行情自动更新；若该币种日后出现自动汇率，自动值将接管，手动值仅作备用。",
+    hintBaseChange: "更改基准币种时，手动汇率会自动清空并提示重新填写，避免用旧汇率算错账。",
+    hintMail: "每天到设定时间自动检查未来", hintMailPost: "天内到期的订阅，汇总成一封邮件发送；同一账单日只提醒一次。国内邮箱（QQ / 163 等）请使用「授权码」而非登录密码。不知道授权码在哪拿？",
+    hintRates: "数据来源：欧洲央行参考汇率（主源 frankfurter.dev，失败自动切换备用源，均免费）。",
+    hintIcs1: "把下面的链接添加到手机/电脑的日历 App（如系统日历 → 添加订阅日历），扣费日会自动出现在日历里。",
+    hintIcs2: "点击上方输入框会自动全选完整链接；推荐直接点「复制」按钮，再把完整链接粘贴到支持订阅的日历 App 中。若日历 App 不支持 URL 订阅或导入失败，可在浏览器打开链接下载 .ics 文件，再通过日历的「导入」功能一次性导入。链接长期有效，含访问令牌，等同密码，请勿公开分享；若怀疑泄露，可点下方按钮重置。",
+    hintBackup: "导出订阅与全部设置的备份包，或从备份包还原。导入为覆盖式：导入前自动留档，可一键回滚到导入前。",
     themeSaved: "主题色已更新", skinSaved: "界面风格已切换", chartSaved: "图表样式已切换",
     nameSaved: "应用名称已更新", nameInvalid: "应用名称需为 1-12 个字",
     colorInvalid: "颜色格式应为 #RRGGBB",
@@ -91,6 +158,73 @@ const STR = {
     noSubs: "No subscriptions yet. Click \"Add subscription\" to start tracking",
     noSubsHome: "No subscriptions yet. Go to Subscriptions and click \"Add subscription\"",
     loginFail: "Wrong password, please try again", logoutOk: "Logged out",
+    loginPrompt: "Enter your access password", loginPh: "Password", loginBtn: "Enter", loginFailStatic: "Wrong password, please try again",
+    loginErrorFail: "Login failed, please try again",
+    noAuthNote: "Password protection is currently disabled (AUTH_PASSWORD is empty). If this instance is exposed to the public internet, consider setting a password.",
+    helpLoading: "Loading…", helpLoadFail: "Failed to load the guide. Check that the service is reachable and retry: ",
+    notSynced: "Not synced", docTitleSuffix: "Subscriptions",
+    saveFirstRebate: "Save the subscription before managing rebates", rebateDeleted: "Deleted",
+    rebateDelFail: "Delete failed: ", saveFirstRebate2: "Save the subscription before adding a rebate",
+    rebateNeedDateAmt: "Rebate date and amount are required", rebateSaved: "Rebate recorded", rebateSaveFail: "Failed to record: ",
+    subSaveFail: "Save failed: ", rateStatusUpd: (d) => `Last updated: ${d}.`, rateStatusNone: "Rates not synced yet.",
+    crMissingTitle2: (n) => `${n} currencies not counted yet (no rates)`, crConvert: "Convert",
+    crAutoTaken: "Auto rate active", crManual: "Manual - no auto update", crRemove: "Remove",
+    crNeedPositive: "Enter a rate greater than 0", crSetOk: (a, b) => `1 ${a} = ${b} set`, crRemoveOk: (c) => `Manual rate for ${c} removed`,
+    loginBgSaved: "Login background updated. Log out to see it", loginMaskSaved: "Mask saved",
+    loginBgUploadFail: "Upload failed: ", loginBgRemoved: "Custom background removed; theme gradient restored",
+    loginBgDelFail: "Delete failed: ", loginSaved: "Login page saved. Log out to see it",
+    loginIconSaved: "Login icon updated. Log out to see it",
+    loginIconRemoved: "Login icon removed; brand icon / initial applies again",
+    catDelTitle: "Delete category", catExists: "Category already exists", catMax20: "Up to 20 custom categories",
+    catAdded: (n) => `Category "${n}" added`, catDeleted: (c) => `Category "${c}" deleted. Existing subscriptions unaffected`,
+    bgNoImage: "No background image", themeDefaultBlue: "Default blue",
+    baseCurrencySwitched: (c) => `Base currency switched to ${c}. Manual rates cleared (re-enter if any)`,
+    notifySavedOn: "Reminder settings saved; emails will be sent on schedule", notifySavedOff: "Saved (currently disabled)",
+    testMailSending: "Sending test email…",
+    icsResetOk: "Reset done. Re-subscribe with the new link", icsResetFail: "Reset failed, please retry",
+    loadFailPrefix: "Failed to load: ", opFailPrefix: "Action failed: ",
+    exportOkSensitive: "Export done: the file contains SMTP credentials and other sensitive data - keep it safe", exportOkClean: "Export done: sensitive fields removed",
+    exportFail: "Export failed, please retry",
+    importConfirm: (fn) => `Importing overwrites all subscriptions and settings (images come from the backup).\nA snapshot is kept automatically and you can roll back.\n\nImport ${fn} ?`,
+    importOkSensitive: "Import done (backup included sensitive fields)", importOkClean: "Import done (no sensitive fields in backup; local settings kept)",
+    importFail: "Import failed: ", rollbackConfirm: "Rollback restores the state before the last import (the snapshot is then voided). Continue?",
+    rollbackOk: "Rolled back", rollbackFail: "Rollback failed: ", loginUploadFail: "Upload failed:",
+    navAppearance: "Appearance", navLogin: "Login page", navCategories: "Categories", navBasic: "General",
+    navManualRates: "Manual rates", navMail: "Email reminders", navRates: "Rate data", navIcs: "Calendar feed",
+    navBackup: "Backup", navAccount: "Account", navAbout: "About",
+    lblBase: "Base currency (for conversion)", lblRemindDays: "Remind days ahead (due-soon list)", lblLang: "Language / 界面语言",
+    btnSaveSettings: "Save settings", lblThemeColor: "Theme color", phCustomColor: "Custom #RRGGBB",
+    btnResetDefault: "Reset to default", lblSkin: "Interface style", skinSolid: "Solid", skinGlass: "Glass accents", skinGlassPlus: "Deep glass · experimental",
+    lblBgImage: "Background image", bgNotSet: "Not set", btnUploadBg: "Upload custom background", btnDisableBg: "Disable background", lblMask: "Mask opacity",
+    lblAppName: "App name", lblBrandIcon: "Brand icon", btnUploadIcon: "Upload icon", btnIconReset: "Reset to default S",
+    lblLoginTitle: "Login title (empty = follow app name)", lblWelcome: "Welcome message (optional, empty hides it)",
+    lblLoginBg: "Background (theme gradient / built-in presets / custom image; presets shared with the main app)",
+    bgGrad: "Theme gradient", bgAurora: "Aurora", bgCandy: "Candy", bgSunset: "Sunset", bgCustom: "Custom", bgNone: "None",
+    btnDeleteImage: "Delete image", lblImageMask: "Image mask", lblLoginIcon: "Login icon",
+    btnUploadReplace: "Upload/replace", btnDeleteFollow: "Remove, follow brand", btnSaveLogin: "Save login page settings",
+    phNewCat: "Type a new category, press Enter or click Add", btnAddShort: "Add",
+    smtpGuideBtn: "See per-provider guides", lblNotifyEnable: "Enable email reminders", lblNotifyEmails: "Recipient emails (comma-separated)",
+    lblLeadDays: "Days ahead (1-30)", lblSendHour: "Daily send time (0-23)", lblSmtpHost: "SMTP server",
+    lblPort: "Port", lblSSL: "SSL encryption", lblSmtpUser: "Sender email (SMTP username)", lblSmtpPass: "SMTP auth code",
+    btnSaveNotify: "Save reminder settings", btnTestNotify: "Send test email", btnRefreshRates: "Refresh rates now",
+    btnCopy: "Copy", btnResetIcs: "Reset link", btnExport: "Export backup", btnImport: "Import backup",
+    btnRollback: "Roll back last import", btnLogout: "Log out", crMissingTitle: "These currencies are not counted yet", crActiveTitle: "Active",
+    hintAppearance: "All appearance settings are stored on the server and sync automatically across phone / desktop / tablet.",
+    hintSkin: "Glass accents: soft background glow with solid cards, the safe choice. Deep glass: translucent frosted cards, pairs well with a background image.",
+    hintBg: "Presets apply on click; uploads are compressed automatically (long edge ≤1920). Pairs with the Deep glass style: the background shows through the frosted cards.",
+    hintAppName: "Applies to the top bar and browser tab instantly (≤12 characters). The phone home-screen label updates after re-adding the shortcut.",
+    hintIcon: "Applies to the top bar / login page / browser tab / home-screen icon together. Square images recommended, ≤2MB.",
+    hintLogin: "The login page has its own look: title, welcome message and background are set here. Save and log out to preview. The background and welcome message are visible before login - do not use images containing private information. The browser tab title follows the app name.",
+    hintLoginMask: "The mask darkens the background so card text stays readable; only applies to custom images.",
+    hintLoginIcon: "Priority: login icon → brand icon → title initial. Square image ≤2MB.",
+    hintCategories: "Add custom entries to the category suggestions in the subscription form (≤12 characters each, up to 20). Built-in categories cannot be deleted; deleting a custom category does not affect existing subscriptions.",
+    hintManualRates: "Set a manual rate for niche currencies without automatic rates (1 unit of the currency = how much base currency); it counts toward statistics. Manual rates do not update with the market; if an automatic rate appears later it takes over, and the manual value is kept as fallback.",
+    hintBaseChange: "Changing the base currency clears manual rates and asks you to re-enter them, so stale rates never cause wrong math.",
+    hintMail: "Each day at the set time, subscriptions due within the next", hintMailPost: "days are collected into one email; each billing date is reminded once. Chinese providers (QQ / 163, etc.) require an auth code instead of the login password. Not sure where to find it?",
+    hintRates: "Source: European Central Bank reference rates (primary frankfurter.dev, automatic fallback, all free).",
+    hintIcs1: "Add the link below to a calendar app (e.g. system calendar → Add subscribed calendar) and billing dates appear automatically.",
+    hintIcs2: "Clicking the field selects the full link; the Copy button is recommended. If your calendar app does not support URL subscriptions or fails to import, open the link in a browser to download the .ics file and import it once. The link works long-term and carries an access token equivalent to a password - do not share it publicly; reset it below if it leaks.",
+    hintBackup: "Export a backup of subscriptions and all settings, or restore from one. Imports overwrite: a snapshot is kept first so you can roll back.",
     themeSaved: "Theme color updated", skinSaved: "Interface style changed", chartSaved: "Chart style changed",
     nameSaved: "App name updated", nameInvalid: "App name must be 1-12 characters",
     colorInvalid: "Color format should be #RRGGBB",
@@ -289,7 +423,7 @@ async function boot() {
   $("#about-version").textContent = "v" + state.me.version;
   $("#btn-logout").classList.toggle("hidden", !state.me.auth_required);
   $("#auth-note").textContent = state.me.auth_required
-    ? "" : "当前未启用密码保护（.env 中 AUTH_PASSWORD 为空）。若会暴露到公网，建议设置密码。";
+    ? "" : t("noAuthNote");
   await loadAll();
   renderAll();
 }
@@ -363,14 +497,14 @@ let smtpGuideLoaded = false;
 async function loadSmtpGuide() {
   const box = $("#smtp-help-content");
   if (smtpGuideLoaded) return;
-  box.textContent = "加载中…";
+  box.textContent = t("helpLoading");
   try {
     const res = await fetch("/help/smtp", { cache: "no-cache" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     box.innerHTML = await res.text();
     smtpGuideLoaded = true;
   } catch (e) {
-    box.innerHTML = '<p class="muted">教程加载失败，请检查服务是否正常后重试：' +
+    box.innerHTML = '<p class="muted">' + t("helpLoadFail") +
       e.message + '</p>';
   }
 }
@@ -381,7 +515,7 @@ document.querySelectorAll(".nav-btn").forEach((b) =>
 
 /* ---------------- 顶栏 / 外观应用 ---------------- */
 function renderRateCard() {
-  $("#rates-updated").textContent = state.ratesInfo.updated_at || "未同步";
+  $("#rates-updated").textContent = state.ratesInfo.updated_at || t("notSynced");
 }
 
 /* 外观应用：品牌名 / 自定义图标 / favicon / 皮肤 / 主题色 / 背景图层（多端同步的设置驱动） */
@@ -389,7 +523,7 @@ function applyAppearance() {
   const s = state.settings || {};
   const name = s.app_name || "SubDeck";
   $("#brand-name").textContent = name;
-  document.title = `${name} · 订阅管理`;
+  document.title = `${name} · ${t("docTitleSuffix")}`;
   // 登录页装饰（标题/图标/背景）统一走 applyLoginBrandFromSettings（v1.5.0）
   const setBrand = (el) => {
     el.innerHTML = s.brand_icon ? `<img src="/api/brand/icon" alt="">` : "S";
@@ -1168,27 +1302,27 @@ $("#rebate-list").addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-rebate-del]");
   if (!btn) return;
   const subId = parseInt($("#f-id").value, 10);
-  if (!subId) { toast("请先保存订阅，再管理回收记录"); return; }
+  if (!subId) { toast(t("saveFirstRebate")); return; }
   try {
     await api(`/api/subscriptions/${subId}/rebates/${btn.dataset.rebateDel}`, { method: "DELETE" });
-    toast("已删除");
+    toast(t("rebateDeleted"));
     renderRebates(subId);
-  } catch (err) { if (err.message !== "unauthorized") toast("删除失败：" + err.message); }
+  } catch (err) { if (err.message !== "unauthorized") toast(t("rebateDelFail") + err.message); }
 });
 
 $("#btn-add-rebate").addEventListener("click", async () => {
   const subId = parseInt($("#f-id").value, 10);
-  if (!subId) { toast("请先保存订阅，再记回收"); return; }   // beta.10：新建未保存时订阅尚无 id
+  if (!subId) { toast(t("saveFirstRebate2")); return; }   // beta.10：新建未保存时订阅尚无 id
   const date = $("#f-rebate-date").value, amount = parseFloat($("#f-rebate-amount").value);
-  if (!date || !amount || amount <= 0) { toast("请填写回收日期和金额"); return; }
+  if (!date || !amount || amount <= 0) { toast(t("rebateNeedDateAmt")); return; }
   try {
     await api(`/api/subscriptions/${subId}/rebates`,
       { method: "POST", body: { date, amount, note: $("#f-rebate-note").value.trim() } });
     $("#f-rebate-amount").value = ""; $("#f-rebate-note").value = "";
-    toast("回收已记入");
+    toast(t("rebateSaved"));
     rebateCurOpen = true;   // 记完展开，新记录即时可见
     renderRebates(subId);
-  } catch (err) { if (err.message !== "unauthorized") toast("记入失败：" + err.message); }
+  } catch (err) { if (err.message !== "unauthorized") toast(t("rebateSaveFail") + err.message); }
 });
 $("#modal-mask").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) $("#modal-mask").classList.add("hidden");
@@ -1244,7 +1378,7 @@ $("#sub-form").addEventListener("submit", async (e) => {
     $("#modal-mask").classList.add("hidden");
     toast(t("saved"));
     await refreshData(); renderAll();
-  } catch (err) { if (err.message !== "unauthorized") toast("保存失败：" + err.message); }
+  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
 });
 
 $("#btn-delete").addEventListener("click", async () => {
@@ -1278,7 +1412,7 @@ function renderSettings() {
   $("#f-smtp-user").value = state.settings.smtp_user || "";
   $("#f-smtp-pass").value = state.settings.smtp_pass || "";
   $("#rates-status").textContent = state.ratesInfo.updated_at
-    ? `上次更新：${state.ratesInfo.updated_at}。` : "尚未同步过汇率。";
+    ? t("rateStatusUpd", state.ratesInfo.updated_at) : t("rateStatusNone");
   api("/api/ics-url").then((r) => { $("#ics-url").value = location.origin + r.url; })
     .catch(() => { $("#ics-url").value = location.origin + "/api/calendar.ics"; });
   renderAppearanceControls();
@@ -1304,7 +1438,7 @@ async function renderCustomRates() {
   missBox.style.display = hasMissing ? "" : "none";
   if (hasMissing) {
     $("#custom-rates-missing-title").textContent =
-      `以下 ${d.missing.length} 个币种暂未计入统计（无汇率）`;
+      t("crMissingTitle2", d.missing.length);
     missList.innerHTML = d.missing.map((c) => `
       <div class="cr-row" data-cur="${c}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span style="font-weight:500;min-width:52px;">${c}</span>
@@ -1312,7 +1446,7 @@ async function renderCustomRates() {
         <input type="number" class="cr-rate" min="0" step="any" inputmode="decimal"
                style="width:110px;text-align:right;" placeholder="0.00">
         <span class="muted small">${d.base_currency}</span>
-        <button class="btn small" data-action="cr-set" data-cur="${c}">折算</button>
+        <button class="btn small" data-action="cr-set" data-cur="${c}">${t("crConvert")}</button>
       </div>`).join("");
   }
 
@@ -1322,13 +1456,13 @@ async function renderCustomRates() {
     actList.innerHTML = Object.entries(d.custom).map(([c, v]) => {
       const taken = superseded.has(c);
       const badge = taken
-        ? `<span class="cr-badge cr-badge-auto">自动汇率已接管</span>`
-        : `<span class="cr-badge cr-badge-manual">手动 · 不自动更新</span>`;
+        ? `<span class="cr-badge cr-badge-auto">${t("crAutoTaken")}</span>`
+        : `<span class="cr-badge cr-badge-manual">${t("crManual")}</span>`;
       return `
       <div class="cr-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span style="font-weight:500;min-width:0;">1 ${c} = ${v} ${d.base_currency}</span>
         ${badge}
-        <button class="btn small ghost" data-action="cr-del" data-cur="${c}">移除</button>
+        <button class="btn small ghost" data-action="cr-del" data-cur="${c}">${t("crRemove")}</button>
       </div>`;
     }).join("");
   }
@@ -1342,16 +1476,16 @@ $("#panel-custom-rates").addEventListener("click", async (e) => {
     if (btn.dataset.action === "cr-set") {
       const row = btn.closest(".cr-row");
       const v = parseFloat(row.querySelector(".cr-rate").value);
-      if (!(v > 0)) { toast("请输入大于 0 的汇率"); return; }
+      if (!(v > 0)) { toast(t("crNeedPositive")); return; }
       const d = await api("/api/rates/custom", { method: "POST", body: { currency: cur, rate: v } });
-      toast(`已设置 1 ${cur} = ${d.custom[cur]} ${d.base_currency}`);
+      toast(t("crSetOk", cur, d.custom[cur] + " " + d.base_currency));
     } else if (btn.dataset.action === "cr-del") {
       await api(`/api/rates/custom/${cur}`, { method: "DELETE" });
-      toast(`已移除 ${cur} 的手动汇率`);
+      toast(t("crRemoveOk", cur));
     }
     await refreshData();      // 统计金额实时更新
     renderCustomRates();      // 面板刷新（含空态隐藏）
-  } catch (err) { toast(err.message || "操作失败"); }
+  } catch (err) { toast(err.message || t("actFail")); }
 });
 
 /* ---------------- 登录页设置面板（v1.5.0） ---------------- */
@@ -1368,7 +1502,7 @@ function renderLoginControls() {
       isUpload ? false : v === (s.login_bg || ""));   // 自定义上传后由 upload-line 呈现选中态
   });
   $("#login-bg-upload-line").classList.toggle("hidden", !isUpload);
-  if (isUpload) $("#login-bg-upload-name").textContent = `✓ 已上传：${s.login_bg}`;
+  if (isUpload) $("#login-bg-upload-name").textContent = `✓ ${s.login_bg}`;
   const pv = $("#login-icon-preview");
   if (s.login_icon) pv.innerHTML = `<img src="/api/brand/login-icon?v=${encodeURIComponent(s.login_icon)}" alt="">`;
   else if (s.brand_icon) pv.innerHTML = `<img src="/api/brand/icon" alt="">`;
@@ -1379,7 +1513,7 @@ function renderLoginControls() {
 $("#login-bg-picker").addEventListener("click", (e) => {
   const b = e.target.closest("button.bg-card");
   if (!b) return;
-  saveAppearance({ login_bg: b.dataset.bg || "" }, "登录页背景已更新，退出登录即可查看");
+  saveAppearance({ login_bg: b.dataset.bg || "" }, t("loginBgSaved"));
 });
 
 /* 遮罩滑条：拖动实时预览，松手落库 */
@@ -1388,7 +1522,7 @@ $("#login-mask").addEventListener("input", () => {
   $("#login-view").style.setProperty("--login-mask-a", String($("#login-mask").value / 100));
 });
 $("#login-mask").addEventListener("change", () => {
-  saveAppearance({ login_bg_mask: Number($("#login-mask").value) }, "遮罩已保存");
+  saveAppearance({ login_bg_mask: Number($("#login-mask").value) }, t("loginMaskSaved"));
 });
 
 /* 自定义登录页背景上传 / 删除 */
@@ -1400,8 +1534,8 @@ $("#login-bg-file").addEventListener("change", async () => {
     const r = await api("/api/brand/login-background", { method: "POST", body: fd });
     state.settings.login_bg = r.login_bg;   // 上传接口已写入设置，前端只同步状态
     applyAppearance(); renderLoginControls();
-    toast("登录页背景已更新，退出登录即可查看");
-  } catch (err) { if (err.message !== "unauthorized") toast("上传失败：" + err.message); }
+    toast(t("loginBgSaved"));
+  } catch (err) { if (err.message !== "unauthorized") toast(t("loginUploadFail") + err.message); }
   $("#login-bg-file").value = "";
 });
 $("#btn-login-bg-clear").addEventListener("click", async () => {
@@ -1409,8 +1543,8 @@ $("#btn-login-bg-clear").addEventListener("click", async () => {
     await api("/api/brand/login-background", { method: "DELETE" });
     state.settings.login_bg = "";
     applyAppearance(); renderLoginControls();
-    toast("已删除自定义背景，恢复主题渐变");
-  } catch (err) { if (err.message !== "unauthorized") toast("删除失败：" + err.message); }
+    toast(t("loginBgRemoved"));
+  } catch (err) { if (err.message !== "unauthorized") toast(t("rebateDelFail") + err.message); }
 });
 
 /* 登录页标题 / 欢迎语保存 */
@@ -1421,8 +1555,8 @@ $("#btn-save-login").addEventListener("click", async () => {
       login_welcome: $("#f-login-welcome").value,
     }});
     applyAppearance(); renderLoginControls();
-    toast("登录页设置已保存，退出登录即可查看");
-  } catch (err) { if (err.message !== "unauthorized") toast("保存失败：" + err.message); }
+    toast(t("loginSaved"));
+  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
 });
 
 /* 登录页图标上传 / 删除（回落：品牌图标 → 标题首字母） */
@@ -1434,8 +1568,8 @@ $("#login-icon-file").addEventListener("change", async () => {
     const r = await api("/api/brand/login-icon", { method: "POST", body: fd });
     state.settings.login_icon = r.login_icon;
     applyAppearance(); renderLoginControls();
-    toast("登录页图标已更新，退出登录即可查看");
-  } catch (err) { if (err.message !== "unauthorized") toast("上传失败：" + err.message); }
+    toast(t("loginIconSaved"));
+  } catch (err) { if (err.message !== "unauthorized") toast(t("loginUploadFail") + err.message); }
   $("#login-icon-file").value = "";
 });
 $("#btn-login-icon-clear").addEventListener("click", async () => {
@@ -1443,8 +1577,8 @@ $("#btn-login-icon-clear").addEventListener("click", async () => {
     await api("/api/brand/login-icon", { method: "DELETE" });
     state.settings.login_icon = "";
     applyAppearance(); renderLoginControls();
-    toast("已删除登录页图标，恢复跟随品牌图标 / 首字母");
-  } catch (err) { if (err.message !== "unauthorized") toast("删除失败：" + err.message); }
+    toast(t("loginIconRemoved"));
+  } catch (err) { if (err.message !== "unauthorized") toast(t("rebateDelFail") + err.message); }
 });
 
 /* ---------------- 分类管理（v1.5.0） ---------------- */
@@ -1456,7 +1590,7 @@ function renderCatChips() {
   box.innerHTML =
     BUILT_IN_CATS.map(([k, label]) => `<span class="chip" title="${t("catBuiltIn")}">${label}</span>`).join("") +
     custom.map((c) =>
-      `<span class="chip custom">${esc(c)}<button type="button" class="chip-del" data-cat="${esc(c)}" title="删除分类">✕</button></span>`
+      `<span class="chip custom">${esc(c)}<button type="button" class="chip-del" data-cat="${esc(c)}" title="${t("catDelTitle")}">✕</button></span>`
     ).join("");
 }
 
@@ -1474,7 +1608,7 @@ async function saveCustomCats(cats, msg) {
     state.settings = await api("/api/settings", { method: "PUT", body: { custom_categories: cats } });
     renderCatChips(); renderCategoryOptions();
     if (msg) toast(msg);
-  } catch (err) { if (err.message !== "unauthorized") toast("保存失败：" + err.message); }
+  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
 }
 
 async function addCustomCat() {
@@ -1482,9 +1616,9 @@ async function addCustomCat() {
   if (!name) return;
   const custom = state.settings?.custom_categories || [];
   const dupBuiltIn = BUILT_IN_CATS.some(([k, label]) => k === name || label === name);
-  if (dupBuiltIn || custom.includes(name)) { toast("分类已存在"); return; }
-  if (custom.length >= 20) { toast("自定义分类最多 20 个"); return; }
-  await saveCustomCats([...custom, name], `已添加分类「${name}」`);
+  if (dupBuiltIn || custom.includes(name)) { toast(t("catExists")); return; }
+  if (custom.length >= 20) { toast(t("catMax20")); return; }
+  await saveCustomCats([...custom, name], t("catAdded", name));
   $("#f-new-cat").value = "";
 }
 
@@ -1495,7 +1629,7 @@ $("#cat-chips").addEventListener("click", (e) => {
   if (!del) return;
   const cat = del.dataset.cat;
   const custom = (state.settings?.custom_categories || []).filter((c) => c !== cat);
-  saveCustomCats(custom, `已删除分类「${cat}」，已有订阅不受影响`);
+  saveCustomCats(custom, t("catDeleted", cat));
 })
 
 /* 外观面板控件赋值（服务端值 → 控件） */
@@ -1517,7 +1651,7 @@ function renderAppearanceControls() {
       : "/api/brand/background";
     bgPrev.style.backgroundImage = `url("${url}")`;
     bgPrev.textContent = "";
-  } else { bgPrev.style.backgroundImage = ""; bgPrev.textContent = "未设置背景图"; }
+  } else { bgPrev.style.backgroundImage = ""; bgPrev.textContent = t("bgNoImage"); }
   renderThemeSwatches();
 }
 
@@ -1529,7 +1663,7 @@ function renderThemeSwatches() {
     return `linear-gradient(135deg, ${c} 50%, hsl(${h | 0} ${s | 0}% ${Math.min(l + 8, 78).toFixed(1)}%) 50%)`;
   };
   $("#theme-swatches").innerHTML =
-    `<button type="button" class="theme-swatch default ${!cur ? "active" : ""}" data-color="" title="默认蓝"></button>` +
+    `<button type="button" class="theme-swatch default ${!cur ? "active" : ""}" data-color="" title="${t("themeDefaultBlue")}"></button>` +
     THEME_PRESETS.map((c) =>
       `<button type="button" class="theme-swatch ${c === cur ? "active" : ""}" data-color="${c}" style="background:${grad(c)}" title="${c}"></button>`
     ).join("");
@@ -1548,7 +1682,7 @@ async function saveAppearance(patch, msg) {
     if ("theme_color" in patch) renderThemeSwatches();
     if ("bg_image" in patch) renderAppearanceControls();   // v1.6.19 修复：切预设背景后立即刷新选中外环（同 v1.6.12 图表切换教训）
     if (msg) toast(msg);
-  } catch (err) { if (err.message !== "unauthorized") toast("保存失败：" + err.message); }
+  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
 }
 
 $("#theme-swatches").addEventListener("click", (e) => {
@@ -1589,7 +1723,7 @@ $("#bg-presets").addEventListener("click", (e) => {
       state.settings.bg_image = "";
       applyAppearance(); renderAppearanceControls();
       toast(t("bgCleared"));
-    }).catch((err) => { if (err.message !== "unauthorized") toast("操作失败：" + err.message); });
+    }).catch((err) => { if (err.message !== "unauthorized") toast(t("opFailPrefix") + err.message); });
   }
 });
 $("#btn-bg-clear").addEventListener("click", async () => {
@@ -1598,7 +1732,7 @@ $("#btn-bg-clear").addEventListener("click", async () => {
     state.settings.bg_image = "";
     applyAppearance(); renderAppearanceControls();
     toast(t("bgCleared"));
-  } catch (err) { if (err.message !== "unauthorized") toast("操作失败：" + err.message); }
+  } catch (err) { if (err.message !== "unauthorized") toast(t("opFailPrefix") + err.message); }
 });
 $("#btn-icon-clear").addEventListener("click", async () => {
   try {
@@ -1606,7 +1740,7 @@ $("#btn-icon-clear").addEventListener("click", async () => {
     state.settings.brand_icon = "";
     applyAppearance();
     toast(t("iconCleared"));
-  } catch (err) { if (err.message !== "unauthorized") toast("操作失败：" + err.message); }
+  } catch (err) { if (err.message !== "unauthorized") toast(t("opFailPrefix") + err.message); }
 });
 
 /* 大图自动压缩：长边 ≤1920、JPEG 0.85，手机拍的照片也能直接传 */
@@ -1670,10 +1804,10 @@ $("#btn-save-settings").addEventListener("click", async () => {
     }});
     toast(t("settingsSaved"));
     if (state.settings.base_currency !== oldBase) {
-      toast(`基准币种已切换为 ${state.settings.base_currency}，手动汇率已清空（如有请重新填写）`);
+      toast(t("baseCurrencySwitched", state.settings.base_currency));
     }
     await refreshData(); renderAll();
-  } catch (err) { if (err.message !== "unauthorized") toast("保存失败：" + err.message); }
+  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
 });
 
 /* ---------------- 邮箱提醒（v1.4.0） ---------------- */
@@ -1691,14 +1825,14 @@ $("#btn-save-notify").addEventListener("click", async () => {
       smtp_pass: $("#f-smtp-pass").value,
     }});
     renderSettings();   // 回填服务端规范化后的值
-    toast(state.settings.notify_enabled ? "提醒设置已保存，将按计划自动发送" : "已保存（当前未启用）");
-  } catch (err) { if (err.message !== "unauthorized") toast("保存失败：" + err.message); }
+    toast(state.settings.notify_enabled ? t("notifySavedOn") : t("notifySavedOff"));
+  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
 });
 
 $("#btn-test-notify").addEventListener("click", async () => {
   const r = $("#notify-test-result");
   r.classList.remove("hidden");
-  r.textContent = "正在发送测试邮件…";
+  r.textContent = t("testMailSending");
   try {
     const res = await api("/api/notify/test", { method: "POST", body: {
       notify_emails: $("#f-notify-emails").value,
@@ -1741,9 +1875,9 @@ $("#btn-ics-reset-go").addEventListener("click", async () => {
     const r = await api("/api/ics-token/reset", { method: "POST" });
     $("#ics-url").value = location.origin + r.url;
     $("#ics-reset-mask").classList.add("hidden");
-    toast("已重置，请用新链接重新订阅日历");
+    toast(t("icsResetOk"));
   } catch {
-    toast("重置失败，请重试");
+    toast(t("icsResetFail"));
   }
 });
 
@@ -1755,7 +1889,7 @@ $("#btn-logout").addEventListener("click", async () => {
 
 /* ---------------- 启动 ---------------- */
 boot().catch((err) => {
-  if (err.message !== "unauthorized") toast("加载失败：" + err.message);
+  if (err.message !== "unauthorized") toast(t("loadFailPrefix") + err.message);
 });
 
 /* ---------- 数据备份：导出 / 导入 / 回滚（v1.6.11） ---------- */
@@ -1789,9 +1923,9 @@ boot().catch((err) => {
       document.body.appendChild(a); a.click(); a.remove();
       URL.revokeObjectURL(url);
       toast(sensitive
-        ? "导出成功：文件含授权码等隐私敏感信息，请妥善保管"
-        : "导出成功：已剔除敏感信息");
-    } catch { toast("导出失败，请重试"); }
+        ? t("exportOkSensitive")
+        : t("exportOkClean"));
+    } catch { toast(t("exportFail")); }
   });
 
   /* 导入：选文件 → 确认覆盖 → 上传 → 全量刷新 */
@@ -1801,7 +1935,7 @@ boot().catch((err) => {
     const file = fileInput.files[0];
     fileInput.value = "";
     if (!file) return;
-    if (!confirm("导入将覆盖当前全部订阅与设置（图片以备份包为准）。\n导入前会自动留档，可一键回滚到导入前。\n\n确定导入 " + file.name + " ？")) return;
+    if (!confirm(t("importConfirm", file.name))) return;
     const fd = new FormData();
     fd.append("file", file);
     try {
@@ -1809,26 +1943,26 @@ boot().catch((err) => {
       const j = await r.json();
       if (!r.ok) throw new Error(j.detail || "HTTP " + r.status);
       toast(j.sensitive
-        ? "导入成功（备份包含敏感信息）"
-        : "导入成功（备份包不含敏感信息，相关设置保留本地现状）");
+        ? t("importOkSensitive")
+        : t("importOkClean"));
       await refreshData(); renderAll();
       btnRollback.classList.remove("hidden");
       note.textContent = "上次导入：" + (j.exported_at || "").slice(0, 10) + " 的备份包 · 订阅 " + j.subscriptions + " 条 · 图片 " + j.assets + " 张";
-    } catch (e) { toast("导入失败：" + e.message); }
+    } catch (e) { toast(t("importFail") + e.message); }
   });
 
   /* 回滚：恢复到最近一次导入前 */
   btnRollback.addEventListener("click", async () => {
-    if (!confirm("回滚将恢复到最近一次导入前的状态（回滚后存档作废）。确定？")) return;
+    if (!confirm(t("rollbackConfirm"))) return;
     try {
       const r = await fetch("/api/import/rollback", { method: "POST", credentials: "same-origin" });
       const j = await r.json();
       if (!r.ok) throw new Error(j.detail || "HTTP " + r.status);
-      toast("已回滚到导入前");
+      toast(t("rollbackOk"));
       await refreshData(); renderAll();
       btnRollback.classList.add("hidden");
       note.textContent = "";
-    } catch (e) { toast("回滚失败：" + e.message); }
+    } catch (e) { toast(t("rollbackFail") + e.message); }
   });
 })();
 
