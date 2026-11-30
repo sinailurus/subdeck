@@ -35,7 +35,7 @@ const STR = {
     actPauseTitle: "暂停（不进统计与提醒）",
     listPrice: "标价", paidLabel: "实付", rebateLabel: "回收", savePrefix: "省",
     carShared: "拼车", carSharedN: (n) => `拼车 ${n} 人`,
-    perMonth: "/月", perCycle: "/期", monthlyTotalRow: "月均合计",
+    perMonth: "/月", perCycle: "/期", perYear: "/年", monthlyTotalRow: "月均合计",
     fxCountPre: "外币订阅", fxCountPost: " 笔 · 月均合计",
     fxSnap: (d) => `按汇率快照 ${d}`, fxLive: "按当前汇率",
     fxNote: (n, list) => `另有 ${n} 笔外币订阅（${list}）因暂无汇率未计入，可在「设置 → 手动汇率」补录后纳入。`,
@@ -63,6 +63,18 @@ const STR = {
     fNotes: "备注", fActive: "订阅进行中",
     fActiveHint: "取消勾选 = 暂停：不进统计与待付款提醒、从日历消失，但保留记录，随时可恢复。",
     btnDelete: "删除", btnCancel: "取消", btnSave: "保存",
+    statMonthly: "月均支出", statYearly: "年度支出", statActive: "活跃订阅", statPending: "即将扣费",
+    statNet: "净成本", statPausedHint: (n) => `另有 ${n} 个已暂停`,
+    titleNetMonthly: "扣除拼车分摊与回收后的月均成本；回收按计费周期摊销冲减",
+    titleNetYearly: "扣除拼车分摊与回收后的年度成本；回收按计费周期摊销冲减",
+    titleActiveCard: "点按查看活跃订阅", titlePausedHint: "点按查看已暂停订阅",
+    pendingTitle: "待付款区", rateUpdatedPre: "汇率基准更新于", rateUpdatedPost: " · 欧洲央行参考汇率",
+    refreshLabel: "刷新", chartTitle: "分类月度占比",
+    chartBars: "条形", chartDonut: "环形", chartPie: "饼图",
+    timelineTitle: "未来 30 天扣费", monthTotalShort: "月合计", netCost: "净成本",
+    wd1: "一", wd2: "二", wd3: "三", wd4: "四", wd5: "五", wd6: "六", wd7: "日",
+    calTodayBtn: "今天", chargesUnit: "笔续费", noCharges: "该日没有续费计划", calAriaCount: (n) => `，${n} 笔续费`,
+    loadFail: "加载失败：", monthTotalLine: (n) => `本月共 ${n} 笔 · 合计`,
     catBuiltIn: "内置分类", catVideo: "视频", catMusic: "音乐", catCloud: "云服务", catSoftware: "软件",
     catNetwork: "网络", catGame: "游戏", catNews: "资讯", catShopping: "购物", catOther: "其他",
   },
@@ -96,7 +108,7 @@ const STR = {
     actPauseTitle: "Pause (excluded from stats & reminders)",
     listPrice: "List", paidLabel: "Paid", rebateLabel: "Rebate", savePrefix: "save",
     carShared: "Shared plan", carSharedN: (n) => `Shared by ${n}`,
-    perMonth: "/mo", perCycle: "/cycle", monthlyTotalRow: "Monthly total",
+    perMonth: "/mo", perCycle: "/cycle", perYear: "/yr", monthlyTotalRow: "Monthly total",
     fxCountPre: "Foreign currencies", fxCountPost: " · monthly avg",
     fxSnap: (d) => `Rate snapshot ${d}`, fxLive: "By current rates",
     fxNote: (n, list) => `${n} more foreign-currency subscriptions (${list}) have no rates yet and are excluded. Add them under Settings → Manual rates.`,
@@ -124,6 +136,18 @@ const STR = {
     fNotes: "Notes", fActive: "Subscription active",
     fActiveHint: "Unchecking = paused: excluded from stats and payment reminders, hidden from the calendar. Records are kept and can be resumed anytime.",
     btnDelete: "Delete", btnCancel: "Cancel", btnSave: "Save",
+    statMonthly: "Monthly average", statYearly: "Yearly", statActive: "Active subscriptions", statPending: "Due soon",
+    statNet: "Net cost", statPausedHint: (n) => `${n} paused`,
+    titleNetMonthly: "Monthly average after carpool split and rebates; rebates are amortized over the billing cycle",
+    titleNetYearly: "Yearly cost after carpool split and rebates; rebates are amortized over the billing cycle",
+    titleActiveCard: "Click to view active subscriptions", titlePausedHint: "Click to view paused subscriptions",
+    pendingTitle: "Due soon", rateUpdatedPre: "Rates updated", rateUpdatedPost: " · European Central Bank reference rates",
+    refreshLabel: "Refresh", chartTitle: "Monthly spend by category",
+    chartBars: "Bars", chartDonut: "Donut", chartPie: "Pie",
+    timelineTitle: "Charges in the next 30 days", monthTotalShort: "Month total", netCost: "Net cost",
+    wd1: "Mon", wd2: "Tue", wd3: "Wed", wd4: "Thu", wd5: "Fri", wd6: "Sat", wd7: "Sun",
+    calTodayBtn: "Today", chargesUnit: "charges", noCharges: "No charges on this day", calAriaCount: (n) => `, ${n} charges`,
+    loadFail: "Failed to load: ", monthTotalLine: (n) => `This month: ${n} charges · total`,
     catBuiltIn: "Built-in category", catVideo: "Video", catMusic: "Music", catCloud: "Cloud", catSoftware: "Software",
     catNetwork: "Network", catGame: "Games", catNews: "News", catShopping: "Shopping", catOther: "Other",
   },
@@ -150,6 +174,10 @@ function applyStaticI18n() {
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
     const v = t(el.dataset.i18nPh);
     if (v != null) el.placeholder = v;
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    const v = t(el.dataset.i18nTitle);
+    if (v != null) el.title = v;
   });
   const btn = $("#lang-toggle");
   if (btn) { btn.textContent = LANG === "zh" ? "EN" : "中文"; btn.title = LANG === "zh" ? "Switch to English" : "切换为中文"; }
@@ -487,7 +515,7 @@ function renderStats() {
       $("#stat-monthly-net-val").textContent = fmtMoney(net, base);
       const rbEl = $("#stat-monthly-net-rebate");
       const rb = s.monthly_rebate || 0;
-      if (rb > 0) { rbEl.textContent = `回收 −${fmtMoney(rb, base)}/月`; rbEl.style.display = ""; }
+      if (rb > 0) { rbEl.textContent = `${t("rebateLabel")} −${fmtMoney(rb, base)}${t("perMonth")}`; rbEl.style.display = ""; }
       else rbEl.style.display = "none";
     } else netEl.hidden = true;
   }
@@ -497,8 +525,8 @@ function renderStats() {
     const net = s.monthly_total_net;
     if (net != null && net < s.monthly_total) {
       const rb = s.monthly_rebate || 0;
-      chartNet.innerHTML = `<span>月合计 ${fmtMoney(s.monthly_total, base)}</span><span>净成本 <b>${fmtMoney(net, base)}</b></span>`
-        + (rb > 0 ? `<span class="net-rebate">回收 −${fmtMoney(rb, base)}/月</span>` : "");
+      chartNet.innerHTML = `<span>${t("monthTotalShort")} ${fmtMoney(s.monthly_total, base)}</span><span>${t("netCost")} <b>${fmtMoney(net, base)}</b></span>`
+        + (rb > 0 ? `<span class="net-rebate">${t("rebateLabel")} −${fmtMoney(rb, base)}${t("perMonth")}</span>` : "");
       chartNet.hidden = false;
     } else chartNet.hidden = true;
   }
@@ -511,14 +539,14 @@ function renderStats() {
       $("#stat-yearly-net-val").textContent = fmtMoney(net * 12, base);
       const rb = s.monthly_rebate || 0;
       const rbEl = $("#stat-yearly-net-rebate");
-      if (rb > 0) { rbEl.textContent = `回收 −${fmtMoney(rb * 12, base)}/年`; rbEl.style.display = ""; }
+      if (rb > 0) { rbEl.textContent = `${t("rebateLabel")} −${fmtMoney(rb * 12, base)}${t("perYear")}`; rbEl.style.display = ""; }
       else rbEl.style.display = "none";
     } else yNetEl.hidden = true;
   }
   // v1.6.3：活跃订阅数旁提示已暂停数量（暂停数 = 列表总数 - 活跃数）
   const pausedN = (state.subs || []).length - s.active_count;
   const hint = $("#stat-paused-hint");
-  if (pausedN > 0) { hint.textContent = `另有 ${pausedN} 个已暂停`; hint.style.display = ""; }
+  if (pausedN > 0) { hint.textContent = t("statPausedHint", pausedN); hint.style.display = ""; }
   else { hint.style.display = "none"; }
   $("#stat-pending").textContent = s.pending_count;
   $("#stat-pending-card").classList.toggle("alarm", s.pending_count > 0);
@@ -643,12 +671,12 @@ async function refreshCalendar() {
     }
     renderCalendar();
     renderCalDetail(state.cal.selected);
-  } catch (err) { if (err.message !== "unauthorized") $("#cal-detail").innerHTML = `<div class="cal-detail-empty">加载失败：${esc(err.message)}</div>`; }
+  } catch (err) { if (err.message !== "unauthorized") $("#cal-detail").innerHTML = `<div class="cal-detail-empty">${t("loadFail")}${esc(err.message)}</div>`; }
 }
 
 function renderCalendar() {
   const [y, m] = state.cal.ym.split("-").map(Number);
-  $("#cal-title").textContent = `${y} 年 ${m} 月`;
+  $("#cal-title").textContent = new Date(y, m - 1, 1).toLocaleDateString(LOCALE(), { year: "numeric", month: "long" });
   const cur = state.settings.base_currency;
   const first = new Date(y, m - 1, 1);
   const offset = (first.getDay() + 6) % 7;              // 周一开头
@@ -680,7 +708,7 @@ function renderCalendar() {
   const mt = $("#cal-month-total");
   if (monthList.length && mc.size === 1) {
     const sum = monthList.reduce((a, e) => a + e.amount, 0);
-    mt.innerHTML = `本月共 ${monthList.length} 笔 · 合计 <strong>${fmtMoney(sum, monthList[0].currency)}</strong>`;
+    mt.innerHTML = `${t("monthTotalLine", monthList.length)} <strong>${fmtMoney(sum, monthList[0].currency)}</strong>`;
     mt.classList.remove("hidden");
   } else mt.classList.add("hidden");
 }
@@ -688,7 +716,9 @@ function renderCalendar() {
 function renderCalDetail(ds) {
   const list = state.cal.byDate[ds] || [];
   $("#cal-detail-title").textContent =
-    `${Number(ds.slice(5, 7))} 月 ${Number(ds.slice(8, 10))} 日 · ${list.length} 笔续费`;
+    LANG === "en"
+      ? `${new Date(Number(ds.slice(0, 4)), Number(ds.slice(5, 7)) - 1, Number(ds.slice(8, 10))).toLocaleDateString("en-US", { month: "short", day: "numeric" })} · ${list.length} ${t("chargesUnit")}`
+      : `${Number(ds.slice(5, 7))} 月 ${Number(ds.slice(8, 10))} 日 · ${list.length} ${t("chargesUnit")}`;
   $("#cal-detail").innerHTML = list.length
     ? list.map((e) => {
         const s = state.subs.find((x) => x.id === e.id) || e;
@@ -701,7 +731,7 @@ function renderCalDetail(ds) {
           <span class="tl-amount">${fmtMoney(e.amount, e.currency)}${conv}</span>
         </div>`;
       }).join("")
-    : `<div class="cal-detail-empty">该日没有续费计划</div>`;
+    : `<div class="cal-detail-empty">${t("noCharges")}</div>`;
 }
 
 function shiftMonth(n) {

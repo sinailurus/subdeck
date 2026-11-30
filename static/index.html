@@ -52,39 +52,39 @@
     <!-- 概览 -->
     <section id="view-dashboard" class="view">
       <div class="stat-grid">
-        <div class="stat-card"><div class="stat-label">月均支出</div><div class="stat-value" id="stat-monthly">--</div><div class="stat-net" id="stat-monthly-net" hidden title="扣除拼车分摊与回收后的月均成本；回收按计费周期摊销冲减"><span>净成本</span><b id="stat-monthly-net-val"></b><span class="net-rebate" id="stat-monthly-net-rebate" style="display:none;"></span></div></div>
-        <div class="stat-card"><div class="stat-label">年度支出</div><div class="stat-value" id="stat-yearly">--</div><div class="stat-net" id="stat-yearly-net" hidden title="扣除拼车分摊与回收后的年度成本；回收按计费周期摊销冲减"><span>净成本</span><b id="stat-yearly-net-val"></b><span class="net-rebate" id="stat-yearly-net-rebate" style="display:none;"></span></div></div>
-        <div class="stat-card clickable" id="stat-active-card" title="点按查看活跃订阅"><div class="stat-label">活跃订阅</div><div class="stat-value" id="stat-count">--</div><div class="muted small" id="stat-paused-hint" style="display:none;" title="点按查看已暂停订阅"></div></div>
-        <div class="stat-card" id="stat-pending-card"><div class="stat-label">即将扣费</div><div class="stat-value" id="stat-pending">--</div></div>
+        <div class="stat-card"><div class="stat-label" data-i18n="statMonthly">月均支出</div><div class="stat-value" id="stat-monthly">--</div><div class="stat-net" id="stat-monthly-net" hidden data-i18n-title="titleNetMonthly" title="扣除拼车分摊与回收后的月均成本；回收按计费周期摊销冲减"><span data-i18n="statNet">净成本</span><b id="stat-monthly-net-val"></b><span class="net-rebate" id="stat-monthly-net-rebate" style="display:none;"></span></div></div>
+        <div class="stat-card"><div class="stat-label" data-i18n="statYearly">年度支出</div><div class="stat-value" id="stat-yearly">--</div><div class="stat-net" id="stat-yearly-net" hidden data-i18n-title="titleNetYearly" title="扣除拼车分摊与回收后的年度成本；回收按计费周期摊销冲减"><span data-i18n="statNet">净成本</span><b id="stat-yearly-net-val"></b><span class="net-rebate" id="stat-yearly-net-rebate" style="display:none;"></span></div></div>
+        <div class="stat-card clickable" id="stat-active-card" data-i18n-title="titleActiveCard" title="点按查看活跃订阅"><div class="stat-label" data-i18n="statActive">活跃订阅</div><div class="stat-value" id="stat-count">--</div><div class="muted small" id="stat-paused-hint" style="display:none;" data-i18n-title="titlePausedHint" title="点按查看已暂停订阅"></div></div>
+        <div class="stat-card" id="stat-pending-card"><div class="stat-label" data-i18n="statPending">即将扣费</div><div class="stat-value" id="stat-pending">--</div></div>
       </div>
       <div class="panel">
-        <h2>待付款区</h2>
+        <h2 data-i18n="pendingTitle">待付款区</h2>
         <div id="pending-list" class="pending-list"></div>
       </div>
       <div class="panel rate-card">
         <div class="rate-info">
           <span class="rate-dot"></span>
-          <span class="rate-text">汇率基准更新于 <strong id="rates-updated">--</strong> · 欧洲央行参考汇率</span>
+          <span class="rate-text"><span data-i18n="rateUpdatedPre">汇率基准更新于</span> <strong id="rates-updated">--</strong><span data-i18n="rateUpdatedPost"> · 欧洲央行参考汇率</span></span>
         </div>
-        <button id="refresh-rates" class="btn small ghost" aria-label="刷新汇率">
+        <button id="refresh-rates" class="btn small ghost" aria-label="刷新汇率" data-i18n="refreshLabel">
           <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           刷新
         </button>
       </div>
       <div class="panel">
         <div class="panel-head">
-          <h2>分类月度占比</h2>
+          <h2 data-i18n="chartTitle">分类月度占比</h2>
           <div class="seg-control" id="chart-seg" role="group" aria-label="图表样式">
-            <button type="button" data-chart="bars" class="seg-btn">条形</button>
-            <button type="button" data-chart="donut" class="seg-btn">环形</button>
-            <button type="button" data-chart="pie" class="seg-btn">饼图</button>
+            <button type="button" data-chart="bars" class="seg-btn" data-i18n="chartBars">条形</button>
+            <button type="button" data-chart="donut" class="seg-btn" data-i18n="chartDonut">环形</button>
+            <button type="button" data-chart="pie" class="seg-btn" data-i18n="chartPie">饼图</button>
           </div>
         </div>
         <div id="category-chart" class="category-chart"></div>
-        <div class="chart-net" id="chart-net" hidden title="扣除拼车分摊与回收后的月均成本；回收按计费周期摊销冲减"></div>
+        <div class="chart-net" id="chart-net" hidden data-i18n-title="titleNetMonthly" title="扣除拼车分摊与回收后的月均成本；回收按计费周期摊销冲减"></div>
       </div>
       <div class="panel">
-        <h2>未来 30 天扣费</h2>
+        <h2 data-i18n="timelineTitle">未来 30 天扣费</h2>
         <div id="timeline" class="timeline"></div>
       </div>
     </section>
@@ -133,12 +133,12 @@
           <h2 id="cal-title">--</h2>
           <div class="cal-nav">
             <button id="cal-prev" class="icon-btn" aria-label="上个月"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <button id="cal-today" class="btn small ghost">今天</button>
+            <button id="cal-today" class="btn small ghost" data-i18n="calTodayBtn">今天</button>
             <button id="cal-next" class="icon-btn" aria-label="下个月"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         </div>
         <div class="cal-week">
-          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="cal-weekend">六</span><span class="cal-weekend">日</span>
+          <span data-i18n="wd1">一</span><span data-i18n="wd2">二</span><span data-i18n="wd3">三</span><span data-i18n="wd4">四</span><span data-i18n="wd5">五</span><span class="cal-weekend" data-i18n="wd6">六</span><span class="cal-weekend" data-i18n="wd7">日</span>
         </div>
         <div class="cal-grid" id="cal-grid"></div>
         <p class="cal-month-total hidden" id="cal-month-total"></p>
