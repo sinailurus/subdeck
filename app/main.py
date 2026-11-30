@@ -46,6 +46,73 @@ ALLOWED_PAY = set(PAYMENT_METHODS.keys())
 PALETTE = ["#ef5350", "#ab63f6", "#5c9dff", "#26a69a", "#66bb6a",
            "#ffa726", "#ff7043", "#ec407a", "#8d6e63", "#78909c"]
 
+# v1.7.0 错误文案双语：按请求 Accept-Language 返回英文/中文（前端 api() 已带该头）
+_DETAIL_EN = {
+    "密码错误次数过多，已锁定 15 分钟": "Too many wrong attempts. Locked for 15 minutes",
+    "密码错误": "Wrong password",
+    "不支持的币种": "Unsupported currency",
+    "提醒天数需在 0-90 之间": "Reminder days must be 0-90",
+    "应用名称需为 1-12 个字": "App name must be 1-12 characters",
+    "主题色格式应为 #RRGGBB": "Color format should be #RRGGBB",
+    "不支持的界面风格": "Unsupported interface style",
+    "遮罩浓度需在 0-85 之间": "Mask opacity must be 0-85",
+    "未知预设背景": "Unknown background preset",
+    "不支持的图表类型": "Unsupported chart type",
+    "登录页标题不能超过 24 个字": "Login title must be at most 24 characters",
+    "欢迎语不能超过 40 个字": "Welcome message must be at most 40 characters",
+    "非法的登录页背景值": "Invalid login background value",
+    "遮罩浓度需在 0-80 之间": "Mask opacity must be 0-80",
+    "分类列表格式错误": "Invalid category list",
+    "收件邮箱格式有误": "Invalid recipient email",
+    "提前天数需在 1-30 之间": "Days ahead must be 1-30",
+    "发送时间需在 0-23 点之间": "Send hour must be 0-23",
+    "端口不合法": "Invalid port",
+    "请先填写 SMTP 服务器与收件邮箱": "Fill in the SMTP server and recipient email first",
+    "币种格式有误（2-8 位大写字母/数字）": "Invalid currency (2-8 uppercase letters/digits)",
+    "汇率必须是大于 0 的数字": "Rate must be a number greater than 0",
+    "汇率需大于 0": "Rate must be greater than 0",
+    "未找到该手动汇率": "Manual rate not found",
+    "名称不能为空且不超过 100 字": "Name is required (max 100 characters)",
+    "金额格式不正确": "Invalid amount",
+    "金额不能为负": "Amount cannot be negative",
+    "不支持的周期": "Unsupported billing cycle",
+    "拼车人数格式不正确": "Invalid share headcount",
+    "拼车人数需在 0-99 之间（1 按不拼车处理）": "Share headcount must be 0-99 (1 means no split)",
+    "实付金额格式不正确": "Invalid paid amount",
+    "实付金额不能为负": "Paid amount cannot be negative",
+    "扣费日期格式不正确": "Invalid billing date",
+    "不支持的付款方式": "Unsupported payment method",
+    "订阅不存在": "Subscription not found",
+    "回收日期格式不正确": "Invalid rebate date",
+    "回收金额格式不正确": "Invalid rebate amount",
+    "回收金额需大于 0": "Rebate amount must be greater than 0",
+    "备注不超过 100 字": "Notes must be at most 100 characters",
+    "回收记录不存在": "Rebate not found",
+    "图片不能超过 2MB": "Image cannot exceed 2MB",
+    "仅支持 PNG / JPG / WebP 图片": "Only PNG / JPG / WebP images are supported",
+    "非法文件名": "Invalid filename",
+    "文件不存在": "File not found",
+    "未设置背景图": "No background image set",
+    "未设置自定义图标": "No custom icon set",
+    "未设置登录页图标": "No login icon set",
+    "未设置自定义登录页背景": "No custom login background set",
+}
+
+
+def _lang(request: Request) -> str:
+    al = (request.headers.get("accept-language") or "").lower()
+    return "en" if al.startswith("en") else "zh"
+
+
+def Ll(lang: str, zh: str) -> str:
+    return _DETAIL_EN.get(zh, zh) if lang == "en" else zh
+
+
+def L(request: Request, zh: str) -> str:
+    """按请求语言返回错误文案；未收录的中文原样返回。"""
+    return Ll(_lang(request), zh)
+
+
 app = FastAPI(title="SubDeck", version=APP_VERSION, docs_url=None, redoc_url=None)
 
 
@@ -142,9 +209,9 @@ def login(request: Request, body: dict):
         fails += 1
         if fails >= LOGIN_MAX_FAILS:
             _LOGIN_FAILS[ip] = (0, now + LOGIN_LOCK_SECONDS)
-            raise HTTPException(status_code=429, detail="密码错误次数过多，已锁定 15 分钟")
+            raise HTTPException(status_code=429, detail=L(request, "密码错误次数过多，已锁定 15 分钟"))
         _LOGIN_FAILS[ip] = (fails, 0.0)
-        raise HTTPException(status_code=401, detail="密码错误")
+        raise HTTPException(status_code=401, detail=L(request, "密码错误"))
     _LOGIN_FAILS.pop(ip, None)
     resp = JSONResponse({"ok": True})
     _session_cookie(resp)
@@ -244,7 +311,7 @@ def put_settings(request: Request, body: dict):
     with db() as conn:
         if "base_currency" in body:
             if body["base_currency"] not in CURRENCIES:
-                raise HTTPException(status_code=400, detail="不支持的币种")
+                raise HTTPException(status_code=400, detail=L(request, "不支持的币种"))
             old_base = get_setting(conn, "base_currency", "CNY")
             set_setting(conn, "base_currency", body["base_currency"])
             if body["base_currency"] != old_base:
@@ -259,64 +326,64 @@ def put_settings(request: Request, body: dict):
         if "remind_days" in body:
             days = int(body["remind_days"])
             if not 0 <= days <= 90:
-                raise HTTPException(status_code=400, detail="提醒天数需在 0-90 之间")
+                raise HTTPException(status_code=400, detail=L(request, "提醒天数需在 0-90 之间"))
             set_setting(conn, "remind_days", str(days))
         # ---- v1.2.0 外观与品牌 ----
         if "app_name" in body:
             name = str(body["app_name"] or "").strip()
             if not name or len(name) > 12:
-                raise HTTPException(status_code=400, detail="应用名称需为 1-12 个字")
+                raise HTTPException(status_code=400, detail=L(request, "应用名称需为 1-12 个字"))
             set_setting(conn, "app_name", name)
         if "theme_color" in body:
             color = str(body["theme_color"] or "").strip()
             if color and not COLOR_RE.match(color):
-                raise HTTPException(status_code=400, detail="主题色格式应为 #RRGGBB")
+                raise HTTPException(status_code=400, detail=L(request, "主题色格式应为 #RRGGBB"))
             set_setting(conn, "theme_color", color)
         if "skin" in body:
             if body["skin"] not in ALLOWED_SKINS:
-                raise HTTPException(status_code=400, detail="不支持的界面风格")
+                raise HTTPException(status_code=400, detail=L(request, "不支持的界面风格"))
             set_setting(conn, "skin", body["skin"])
         if "bg_mask" in body:
             mask = int(body["bg_mask"])
             if not 0 <= mask <= 85:
-                raise HTTPException(status_code=400, detail="遮罩浓度需在 0-85 之间")
+                raise HTTPException(status_code=400, detail=L(request, "遮罩浓度需在 0-85 之间"))
             set_setting(conn, "bg_mask", str(mask))
         if "bg_image" in body:
             v = str(body["bg_image"] or "")
             if not _valid_bg_image(v):
-                raise HTTPException(status_code=400, detail="未知预设背景")
+                raise HTTPException(status_code=400, detail=L(request, "未知预设背景"))
             set_setting(conn, "bg_image", v)
         if "chart_style" in body:
             if body["chart_style"] not in ALLOWED_CHARTS:
-                raise HTTPException(status_code=400, detail="不支持的图表类型")
+                raise HTTPException(status_code=400, detail=L(request, "不支持的图表类型"))
             set_setting(conn, "chart_style", body["chart_style"])
         # ---- v1.5.0 登录页自定义 ----
         if "login_title" in body:
             v = str(body["login_title"] or "").strip()
             if len(v) > 24:
-                raise HTTPException(status_code=400, detail="登录页标题不能超过 24 个字")
+                raise HTTPException(status_code=400, detail=L(request, "登录页标题不能超过 24 个字"))
             set_setting(conn, "login_title", v)
         if "login_welcome" in body:
             v = str(body["login_welcome"] or "").strip()
             if len(v) > 40:
-                raise HTTPException(status_code=400, detail="欢迎语不能超过 40 个字")
+                raise HTTPException(status_code=400, detail=L(request, "欢迎语不能超过 40 个字"))
             set_setting(conn, "login_welcome", v)
         if "login_bg" in body:
             v = str(body["login_bg"] or "")
             is_preset = v.startswith("preset:") and v.split(":", 1)[1] in ALLOWED_BG_PRESETS
             if v not in ALLOWED_LOGIN_BG_EMPTY and not is_preset and not BRAND_RE.match(v):
-                raise HTTPException(status_code=400, detail="非法的登录页背景值")
+                raise HTTPException(status_code=400, detail=L(request, "非法的登录页背景值"))
             set_setting(conn, "login_bg", v)
         if "login_bg_mask" in body:
             mask = int(body["login_bg_mask"])
             if not 0 <= mask <= 80:
-                raise HTTPException(status_code=400, detail="遮罩浓度需在 0-80 之间")
+                raise HTTPException(status_code=400, detail=L(request, "遮罩浓度需在 0-80 之间"))
             set_setting(conn, "login_bg_mask", str(mask))
         # ---- v1.5.0 分类管理 ----
         if "custom_categories" in body:
             raw = body["custom_categories"]
             if not isinstance(raw, list):
-                raise HTTPException(status_code=400, detail="分类列表格式错误")
+                raise HTTPException(status_code=400, detail=L(request, "分类列表格式错误"))
             cats, seen = [], set()
             for item in raw:
                 name = str(item or "").strip()
@@ -340,24 +407,24 @@ def put_settings(request: Request, body: dict):
                               .replace(";", ",").replace(" ", ",").split(",")
                               if x.strip())
             if len(emails) > 400 or (emails and any(("@" not in e or len(e) > 100) for e in emails.split(","))):
-                raise HTTPException(status_code=400, detail="收件邮箱格式有误")
+                raise HTTPException(status_code=400, detail=L(request, "收件邮箱格式有误"))
             set_setting(conn, "notify_emails", emails)
         if "notify_lead_days" in body:
             n = int(body["notify_lead_days"])
             if not 1 <= n <= 30:
-                raise HTTPException(status_code=400, detail="提前天数需在 1-30 之间")
+                raise HTTPException(status_code=400, detail=L(request, "提前天数需在 1-30 之间"))
             set_setting(conn, "notify_lead_days", str(n))
         if "notify_hour" in body:
             n = int(body["notify_hour"])
             if not 0 <= n <= 23:
-                raise HTTPException(status_code=400, detail="发送时间需在 0-23 点之间")
+                raise HTTPException(status_code=400, detail=L(request, "发送时间需在 0-23 点之间"))
             set_setting(conn, "notify_hour", str(n))
         if "smtp_host" in body:
             set_setting(conn, "smtp_host", str(body["smtp_host"]).strip()[:80])
         if "smtp_port" in body:
             n = int(body["smtp_port"])
             if not 1 <= n <= 65535:
-                raise HTTPException(status_code=400, detail="端口不合法")
+                raise HTTPException(status_code=400, detail=L(request, "端口不合法"))
             set_setting(conn, "smtp_port", str(n))
         if "smtp_ssl" in body:
             set_setting(conn, "smtp_ssl", "1" if body["smtp_ssl"] else "0")
@@ -379,7 +446,7 @@ def notify_test(request: Request, body: dict):
         app_name = get_setting(conn, "app_name", "SubDeck") or "SubDeck"
     emails = str(body.get("notify_emails") or "").strip()
     if "@" not in emails or not body.get("smtp_host"):
-        raise HTTPException(status_code=400, detail="请先填写 SMTP 服务器与收件邮箱")
+        raise HTTPException(status_code=400, detail=L(request, "请先填写 SMTP 服务器与收件邮箱"))
     cfg = {
         "app_name": app_name,
         "smtp_host": str(body.get("smtp_host") or "").strip(),
@@ -440,13 +507,13 @@ def set_custom_rate(request: Request, body: dict):
     require_auth(request)
     cur = str(body.get("currency") or "").strip().upper()
     if not _CURRENCY_RE.match(cur):
-        raise HTTPException(status_code=400, detail="币种格式有误（2-8 位大写字母/数字）")
+        raise HTTPException(status_code=400, detail=L(request, "币种格式有误（2-8 位大写字母/数字）"))
     try:
         rate = float(body.get("rate"))
     except (TypeError, ValueError):
-        raise HTTPException(status_code=400, detail="汇率必须是大于 0 的数字")
+        raise HTTPException(status_code=400, detail=L(request, "汇率必须是大于 0 的数字"))
     if not 0 < rate <= 1e12:
-        raise HTTPException(status_code=400, detail="汇率需大于 0")
+        raise HTTPException(status_code=400, detail=L(request, "汇率需大于 0"))
     with db() as conn:
         base = get_setting(conn, "base_currency", "CNY")
         if cur == base:
@@ -467,7 +534,7 @@ def delete_custom_rate(request: Request, currency: str):
     with db() as conn:
         custom = _load_custom_rates(conn)
         if cur not in custom:
-            raise HTTPException(status_code=404, detail="未找到该手动汇率")
+            raise HTTPException(status_code=404, detail=L(request, "未找到该手动汇率"))
         del custom[cur]
         set_setting(conn, "custom_rates", json.dumps(custom, ensure_ascii=False))
         return _custom_payload(conn)
@@ -489,21 +556,21 @@ def _custom_payload(conn: sqlite3.Connection) -> dict:
 
 # ---------------------------------------------------------------- 订阅 CRUD
 
-def _validate(body: dict, partial: bool = False) -> dict:
+def _validate(body: dict, partial: bool = False, lang: str = "zh") -> dict:
     """字段校验。partial=True 时只校验传入的字段。"""
     out = {}
     if not partial or "name" in body:
         name = str(body.get("name") or "").strip()
         if not name or len(name) > 100:
-            raise HTTPException(status_code=400, detail="名称不能为空且不超过 100 字")
+            raise HTTPException(status_code=400, detail=Ll(lang, "名称不能为空且不超过 100 字"))
         out["name"] = name
     if not partial or "amount" in body:
         try:
             amount = round(float(body.get("amount")), 2)
         except (TypeError, ValueError):
-            raise HTTPException(status_code=400, detail="金额格式不正确")
+            raise HTTPException(status_code=400, detail=Ll(lang, "金额格式不正确"))
         if amount < 0:
-            raise HTTPException(status_code=400, detail="金额不能为负")
+            raise HTTPException(status_code=400, detail=Ll(lang, "金额不能为负"))
         out["amount"] = amount
     if not partial or "currency" in body:
         cur = str(body.get("currency") or "CNY").upper()
@@ -515,38 +582,38 @@ def _validate(body: dict, partial: bool = False) -> dict:
     if not partial or "cycle" in body:
         cycle = str(body.get("cycle") or "monthly")
         if cycle not in ALLOWED_CYCLES:
-            raise HTTPException(status_code=400, detail="不支持的周期")
+            raise HTTPException(status_code=400, detail=Ll(lang, "不支持的周期"))
         out["cycle"] = cycle
     # v1.6.20 回血口径：拼车分摊人数，0=不拼车；1 无意义按 0 处理
     if not partial or "share_count" in body:
         try:
             share = int(body.get("share_count") or 0)
         except (TypeError, ValueError):
-            raise HTTPException(status_code=400, detail="拼车人数格式不正确")
+            raise HTTPException(status_code=400, detail=Ll(lang, "拼车人数格式不正确"))
         if share == 1:
             share = 0
         if not 0 <= share <= 99:
-            raise HTTPException(status_code=400, detail="拼车人数需在 0-99 之间（1 按不拼车处理）")
+            raise HTTPException(status_code=400, detail=Ll(lang, "拼车人数需在 0-99 之间（1 按不拼车处理）"))
         out["share_count"] = share
     # v1.6.20-beta.2 不等分拼车：我的实付金额（每期，订阅币种），优先于人数均分
     if not partial or "my_paid" in body:
         try:
             my_paid = round(float(body.get("my_paid") or 0), 2)
         except (TypeError, ValueError):
-            raise HTTPException(status_code=400, detail="实付金额格式不正确")
+            raise HTTPException(status_code=400, detail=Ll(lang, "实付金额格式不正确"))
         if my_paid < 0:
-            raise HTTPException(status_code=400, detail="实付金额不能为负")
+            raise HTTPException(status_code=400, detail=Ll(lang, "实付金额不能为负"))
         out["my_paid"] = my_paid
     if not partial or "next_billing_date" in body:
         try:
             out["next_billing_date"] = datetime.date.fromisoformat(
                 str(body.get("next_billing_date"))).isoformat()
         except ValueError:
-            raise HTTPException(status_code=400, detail="扣费日期格式不正确")
+            raise HTTPException(status_code=400, detail=Ll(lang, "扣费日期格式不正确"))
     if not partial or "payment_method" in body:
         pay = str(body.get("payment_method") or "auto")
         if pay not in ALLOWED_PAY:
-            raise HTTPException(status_code=400, detail="不支持的付款方式")
+            raise HTTPException(status_code=400, detail=Ll(lang, "不支持的付款方式"))
         out["payment_method"] = pay
     for key, max_len in (("category", 30), ("notes", 500), ("url", 300), ("color", 9)):
         if not partial or key in body:
@@ -664,7 +731,7 @@ def list_subs(request: Request, filter: str = "all", search: str = "", status: s
 @app.post("/api/subscriptions")
 def create_sub(request: Request, body: dict):
     require_auth(request)
-    data = _validate(body)
+    data = _validate(body, lang=_lang(request))
     if not data.get("color"):
         import random
         data["color"] = PALETTE[random.randrange(len(PALETTE))]
@@ -688,10 +755,10 @@ def create_sub(request: Request, body: dict):
 @app.patch("/api/subscriptions/{sub_id}")   # v1.6.4：REST 惯例 PATCH 别名，与 PUT 等价（partial 更新）
 def update_sub(request: Request, sub_id: int, body: dict):
     require_auth(request)
-    data = _validate(body, partial=True)
+    data = _validate(body, partial=True, lang=_lang(request))
     with db() as conn:
         if not conn.execute("SELECT id FROM subscriptions WHERE id=?", (sub_id,)).fetchone():
-            raise HTTPException(status_code=404, detail="订阅不存在")
+            raise HTTPException(status_code=404, detail=L(request, "订阅不存在"))
         sets = ", ".join(f"{k}=?" for k in data)
         conn.execute(
             f"UPDATE subscriptions SET {sets}, updated_at=? WHERE id=?",
@@ -706,7 +773,7 @@ def delete_sub(request: Request, sub_id: int):
     with db() as conn:
         row = conn.execute("SELECT logo_file FROM subscriptions WHERE id=?", (sub_id,)).fetchone()
         if not row:
-            raise HTTPException(status_code=404, detail="订阅不存在")
+            raise HTTPException(status_code=404, detail=L(request, "订阅不存在"))
         conn.execute("DELETE FROM subscriptions WHERE id=?", (sub_id,))
         conn.execute("DELETE FROM rebates WHERE sub_id=?", (sub_id,))  # v1.6.20 级联清理回收记录
         if row["logo_file"]:
@@ -718,22 +785,22 @@ def delete_sub(request: Request, sub_id: int):
 
 # ---------------------------------------------------------------- 回收记录（v1.6.20 回血口径）
 
-def _validate_rebate(body: dict) -> dict:
+def _validate_rebate(body: dict, lang: str = "zh") -> dict:
     out = {}
     try:
         out["date"] = datetime.date.fromisoformat(str(body.get("date"))).isoformat()
     except (TypeError, ValueError):
-        raise HTTPException(status_code=400, detail="回收日期格式不正确")
+        raise HTTPException(status_code=400, detail=Ll(lang, "回收日期格式不正确"))
     try:
         amount = round(float(body.get("amount")), 2)
     except (TypeError, ValueError):
-        raise HTTPException(status_code=400, detail="回收金额格式不正确")
+        raise HTTPException(status_code=400, detail=Ll(lang, "回收金额格式不正确"))
     if amount <= 0:
-        raise HTTPException(status_code=400, detail="回收金额需大于 0")
+        raise HTTPException(status_code=400, detail=Ll(lang, "回收金额需大于 0"))
     out["amount"] = amount
     note = str(body.get("note") or "").strip()
     if len(note) > 100:
-        raise HTTPException(status_code=400, detail="备注不超过 100 字")
+        raise HTTPException(status_code=400, detail=Ll(lang, "备注不超过 100 字"))
     out["note"] = note
     return out
 
@@ -744,7 +811,7 @@ def list_rebates(request: Request, sub_id: int):
     with db() as conn:
         sub = conn.execute("SELECT * FROM subscriptions WHERE id=?", (sub_id,)).fetchone()
         if not sub:
-            raise HTTPException(status_code=404, detail="订阅不存在")
+            raise HTTPException(status_code=404, detail=L(request, "订阅不存在"))
         rows = conn.execute(
             "SELECT id, date, amount, note FROM rebates WHERE sub_id=? ORDER BY date DESC, id DESC",
             (sub_id,)).fetchall()
@@ -771,10 +838,10 @@ def list_rebates(request: Request, sub_id: int):
 @app.post("/api/subscriptions/{sub_id}/rebates")
 def create_rebate(request: Request, sub_id: int, body: dict):
     require_auth(request)
-    data = _validate_rebate(body)
+    data = _validate_rebate(body, lang=_lang(request))
     with db() as conn:
         if not conn.execute("SELECT id FROM subscriptions WHERE id=?", (sub_id,)).fetchone():
-            raise HTTPException(status_code=404, detail="订阅不存在")
+            raise HTTPException(status_code=404, detail=L(request, "订阅不存在"))
         now = datetime.datetime.now().isoformat(timespec="seconds")
         cur = conn.execute(
             "INSERT INTO rebates (sub_id, date, amount, note, created_at) VALUES (?,?,?,?,?)",
@@ -791,7 +858,7 @@ def delete_rebate(request: Request, sub_id: int, rebate_id: int):
         cur = conn.execute("SELECT id FROM rebates WHERE id=? AND sub_id=?",
                            (rebate_id, sub_id)).fetchone()
         if not cur:
-            raise HTTPException(status_code=404, detail="回收记录不存在")
+            raise HTTPException(status_code=404, detail=L(request, "回收记录不存在"))
         conn.execute("DELETE FROM rebates WHERE id=?", (rebate_id,))
     return {"ok": True}
 
@@ -814,13 +881,13 @@ def upload_logo(request: Request, sub_id: int, file: UploadFile = File(...)):
     require_auth(request)
     data = file.file.read(LOGO_MAX_BYTES + 1)
     if len(data) > LOGO_MAX_BYTES:
-        raise HTTPException(status_code=400, detail="图片不能超过 2MB")
+        raise HTTPException(status_code=400, detail=L(request, "图片不能超过 2MB"))
     ext = _sniff_image(data[:16])
     if not ext:
-        raise HTTPException(status_code=400, detail="仅支持 PNG / JPG / WebP 图片")
+        raise HTTPException(status_code=400, detail=L(request, "仅支持 PNG / JPG / WebP 图片"))
     with db() as conn:
         if not conn.execute("SELECT id FROM subscriptions WHERE id=?", (sub_id,)).fetchone():
-            raise HTTPException(status_code=404, detail="订阅不存在")
+            raise HTTPException(status_code=404, detail=L(request, "订阅不存在"))
         ts = int(datetime.datetime.now().timestamp())
         filename = f"sub_{sub_id}_{ts}.{ext}"
         path = os.path.join(LOGO_DIR, filename)
@@ -844,7 +911,7 @@ def clear_logo(request: Request, sub_id: int):
     with db() as conn:
         row = conn.execute("SELECT logo_file FROM subscriptions WHERE id=?", (sub_id,)).fetchone()
         if not row:
-            raise HTTPException(status_code=404, detail="订阅不存在")
+            raise HTTPException(status_code=404, detail=L(request, "订阅不存在"))
         conn.execute("UPDATE subscriptions SET logo_file=?, updated_at=? WHERE id=?",
                      (None, datetime.datetime.now().isoformat(timespec="seconds"), sub_id))
         if row["logo_file"]:
@@ -858,10 +925,10 @@ def clear_logo(request: Request, sub_id: int):
 def get_logo(request: Request, filename: str):
     require_auth(request)
     if not LOGO_RE.match(filename):
-        raise HTTPException(status_code=400, detail="非法文件名")
+        raise HTTPException(status_code=400, detail=L(request, "非法文件名"))
     path = os.path.join(LOGO_DIR, filename)
     if not os.path.isfile(path):
-        raise HTTPException(status_code=404, detail="文件不存在")
+        raise HTTPException(status_code=404, detail=L(request, "文件不存在"))
     media = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}[filename.rsplit(".", 1)[1]]
     return FileResponse(path, media_type=media,
                         headers={"Cache-Control": "private, max-age=86400"})
@@ -872,14 +939,14 @@ def get_logo(request: Request, filename: str):
 BRAND_MAX_BYTES = 4 * 1024 * 1024  # 4MB
 
 
-def _save_brand_file(file: UploadFile, prefix: str, max_bytes: int) -> str:
+def _save_brand_file(file: UploadFile, prefix: str, max_bytes: int, lang: str = "zh") -> str:
     """通用品牌文件保存：魔数嗅探 + 大小限制，返回文件名。"""
     data = file.file.read(max_bytes + 1)
     if len(data) > max_bytes:
         raise HTTPException(status_code=400, detail=f"图片不能超过 {max_bytes // (1024 * 1024)}MB")
     ext = _sniff_image(data[:16])
     if not ext:
-        raise HTTPException(status_code=400, detail="仅支持 PNG / JPG / WebP 图片")
+        raise HTTPException(status_code=400, detail=Ll(lang, "仅支持 PNG / JPG / WebP 图片"))
     ts = int(datetime.datetime.now().timestamp())
     filename = f"{prefix}_{ts}.{ext}"
     with open(os.path.join(BG_DIR, filename), "wb") as f:
@@ -901,7 +968,7 @@ def _read_brand_setting(conn: sqlite3.Connection, key: str,
 @app.post("/api/brand/background")
 def upload_background(request: Request, file: UploadFile = File(...)):
     require_auth(request)
-    filename = _save_brand_file(file, "bg", BRAND_MAX_BYTES)
+    filename = _save_brand_file(file, "bg", BRAND_MAX_BYTES, lang=_lang(request))
     with db() as conn:
         _read_brand_setting(conn, "bg_image", filename)
         return {"ok": True, "bg_image": filename}
@@ -921,14 +988,14 @@ def get_background(request: Request):
     with db() as conn:
         filename = get_setting(conn, "bg_image", "")
     if not filename:
-        raise HTTPException(status_code=404, detail="未设置背景图")
-    return _brand_file_response(filename)
+        raise HTTPException(status_code=404, detail=L(request, "未设置背景图"))
+    return _brand_file_response(filename, lang=_lang(request))
 
 
 @app.post("/api/brand/icon")
 def upload_icon(request: Request, file: UploadFile = File(...)):
     require_auth(request)
-    filename = _save_brand_file(file, "icon", 2 * 1024 * 1024)
+    filename = _save_brand_file(file, "icon", 2 * 1024 * 1024, lang=_lang(request))
     with db() as conn:
         _read_brand_setting(conn, "brand_icon", filename)
         return {"ok": True, "brand_icon": filename}
@@ -949,16 +1016,16 @@ def get_icon(request: Request):
     with db() as conn:
         filename = get_setting(conn, "brand_icon", "")
     if not filename:
-        raise HTTPException(status_code=404, detail="未设置自定义图标")
-    return _brand_file_response(filename)
+        raise HTTPException(status_code=404, detail=L(request, "未设置自定义图标"))
+    return _brand_file_response(filename, lang=_lang(request))
 
 
-def _brand_file_response(filename: str) -> FileResponse:
+def _brand_file_response(filename: str, lang: str = "zh") -> FileResponse:
     if not BRAND_RE.match(filename):
-        raise HTTPException(status_code=400, detail="非法文件名")
+        raise HTTPException(status_code=400, detail=Ll(lang, "非法文件名"))
     path = os.path.join(BG_DIR, filename)
     if not os.path.isfile(path):
-        raise HTTPException(status_code=404, detail="文件不存在")
+        raise HTTPException(status_code=404, detail=Ll(lang, "文件不存在"))
     media = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}[filename.rsplit(".", 1)[1]]
     return FileResponse(path, media_type=media,
                         headers={"Cache-Control": "private, max-age=3600"})
@@ -987,7 +1054,7 @@ def login_page_public():
 @app.post("/api/brand/login-icon")
 def upload_login_icon(request: Request, file: UploadFile = File(...)):
     require_auth(request)
-    filename = _save_brand_file(file, "loginicon", LOGIN_ICON_MAX_BYTES)
+    filename = _save_brand_file(file, "loginicon", LOGIN_ICON_MAX_BYTES, lang=_lang(request))
     with db() as conn:
         _read_brand_setting(conn, "login_icon", filename)
         return {"ok": True, "login_icon": filename}
@@ -1007,14 +1074,14 @@ def get_login_icon(request: Request):
     with db() as conn:
         filename = get_setting(conn, "login_icon", "") or get_setting(conn, "brand_icon", "")
     if not filename:
-        raise HTTPException(status_code=404, detail="未设置登录页图标")
-    return _brand_file_response(filename)
+        raise HTTPException(status_code=404, detail=L(request, "未设置登录页图标"))
+    return _brand_file_response(filename, lang=_lang(request))
 
 
 @app.post("/api/brand/login-background")
 def upload_login_background(request: Request, file: UploadFile = File(...)):
     require_auth(request)
-    filename = _save_brand_file(file, "loginbg", BRAND_MAX_BYTES)
+    filename = _save_brand_file(file, "loginbg", BRAND_MAX_BYTES, lang=_lang(request))
     with db() as conn:
         _read_brand_setting(conn, "login_bg", filename)
         return {"ok": True, "login_bg": filename}
@@ -1036,8 +1103,8 @@ def get_login_background(request: Request):
     with db() as conn:
         filename = get_setting(conn, "login_bg", "")
     if not filename or filename.startswith("preset:") or filename == "none":
-        raise HTTPException(status_code=404, detail="未设置自定义登录页背景")
-    return _brand_file_response(filename)
+        raise HTTPException(status_code=404, detail=L(request, "未设置自定义登录页背景"))
+    return _brand_file_response(filename, lang=_lang(request))
 
 
 # ---------------------------------------------------------------- 扣费日历（月历视图数据源）

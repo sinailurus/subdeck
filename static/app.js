@@ -84,6 +84,7 @@ const STR = {
     hintRates: "数据来源：欧洲央行参考汇率（主源 frankfurter.dev，失败自动切换备用源，均免费）。",
     hintIcs1: "把下面的链接添加到手机/电脑的日历 App（如系统日历 → 添加订阅日历），扣费日会自动出现在日历里。",
     hintIcs2: "点击上方输入框会自动全选完整链接；推荐直接点「复制」按钮，再把完整链接粘贴到支持订阅的日历 App 中。若日历 App 不支持 URL 订阅或导入失败，可在浏览器打开链接下载 .ics 文件，再通过日历的「导入」功能一次性导入。链接长期有效，含访问令牌，等同密码，请勿公开分享；若怀疑泄露，可点下方按钮重置。",
+    lastImportNote: (d, n, img) => `上次导入：${d} 的备份包 · 订阅 ${n} 条 · 图片 ${img} 张`,
     hintBackup: "导出订阅与全部设置的备份包，或从备份包还原。导入为覆盖式：导入前自动留档，可一键回滚到导入前。",
     themeSaved: "主题色已更新", skinSaved: "界面风格已切换", chartSaved: "图表样式已切换",
     nameSaved: "应用名称已更新", nameInvalid: "应用名称需为 1-12 个字",
@@ -224,6 +225,7 @@ const STR = {
     hintRates: "Source: European Central Bank reference rates (primary frankfurter.dev, automatic fallback, all free).",
     hintIcs1: "Add the link below to a calendar app (e.g. system calendar → Add subscribed calendar) and billing dates appear automatically.",
     hintIcs2: "Clicking the field selects the full link; the Copy button is recommended. If your calendar app does not support URL subscriptions or fails to import, open the link in a browser to download the .ics file and import it once. The link works long-term and carries an access token equivalent to a password - do not share it publicly; reset it below if it leaks.",
+    lastImportNote: (d, n, img) => `Last import: ${d}, ${n} subscriptions, ${img} images`,
     hintBackup: "Export a backup of subscriptions and all settings, or restore from one. Imports overwrite: a snapshot is kept first so you can roll back.",
     themeSaved: "Theme color updated", skinSaved: "Interface style changed", chartSaved: "Chart style changed",
     nameSaved: "App name updated", nameInvalid: "App name must be 1-12 characters",
@@ -383,7 +385,7 @@ function toast(msg, ms = 2200) {
 /* ---------------- API ---------------- */
 async function api(path, opts = {}) {
   const resp = await fetch(path, {
-    headers: opts.body instanceof FormData ? {} : { "Content-Type": "application/json" },
+    headers: { "Accept-Language": LOCALE(), ...(opts.body instanceof FormData ? {} : { "Content-Type": "application/json" }) },
     ...opts,
     body: opts.body instanceof FormData ? opts.body : opts.body ? JSON.stringify(opts.body) : undefined,
   });
@@ -1947,7 +1949,7 @@ boot().catch((err) => {
         : t("importOkClean"));
       await refreshData(); renderAll();
       btnRollback.classList.remove("hidden");
-      note.textContent = "上次导入：" + (j.exported_at || "").slice(0, 10) + " 的备份包 · 订阅 " + j.subscriptions + " 条 · 图片 " + j.assets + " 张";
+      note.textContent = t("lastImportNote", (j.exported_at || "").slice(0, 10), j.subscriptions, j.assets);
     } catch (e) { toast(t("importFail") + e.message); }
   });
 
