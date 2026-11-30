@@ -26,6 +26,22 @@ const STR = {
     uploadFail: "上传失败：", noUpcoming: "未来 30 天没有扣费计划 🎉",
     catMonthly: "月合计", bgPresetSaved: "预设背景已应用",
     navDashboard: "概览", navSubs: "订阅", navCalendar: "日历", navSettings: "设置",
+    paused: "已暂停", payAuto: "自动", payManual: "手动", statusActive: "活跃",
+    cycle_weekly: "每周", cycle_monthly: "每月", cycle_quarterly: "每季度", cycle_semiannual: "每半年", cycle_yearly: "每年",
+    thService: "服务", thAmount: "金额", thCycle: "周期", thNext: "下次扣费", thMethod: "方式", thCategory: "分类", thActions: "操作",
+    searchPh: "搜索名称或分类", sortDefault: "默认排序", sortAsc: "金额 ↑", sortDesc: "金额 ↓",
+    filterAll: "全部", filterPay: "付款方式", filterStatus: "订阅状态", btnAdd: "添加订阅",
+    actEdit: "编辑", actPause: "暂停", actResume: "恢复", actDelete: "删除",
+    actPauseTitle: "暂停（不进统计与提醒）",
+    listPrice: "标价", paidLabel: "实付", rebateLabel: "回收", savePrefix: "省",
+    carShared: "拼车", carSharedN: (n) => `拼车 ${n} 人`,
+    perMonth: "/月", perCycle: "/期", monthlyTotalRow: "月均合计",
+    fxCountPre: "外币订阅", fxCountPost: " 笔 · 月均合计",
+    fxSnap: (d) => `按汇率快照 ${d}`, fxLive: "按当前汇率",
+    fxNote: (n, list) => `另有 ${n} 笔外币订阅（${list}）因暂无汇率未计入，可在「设置 → 手动汇率」补录后纳入。`,
+    resumedOk: (n) => `已恢复「${n}」`, pausedOk: (n) => `已暂停「${n}」，不进统计与提醒，随时可恢复`,
+    actFail: "操作失败",
+    settingsManualRates: "手动汇率", settingsPath: "设置",
   },
   en: {
     today: "Today", tomorrow: "Tomorrow", daysLater: (n) => `${n} days later`,
@@ -48,6 +64,22 @@ const STR = {
     uploadFail: "Upload failed: ", noUpcoming: "No charges scheduled in the next 30 days 🎉",
     catMonthly: "Monthly total", bgPresetSaved: "Preset background applied",
     navDashboard: "Overview", navSubs: "Subscriptions", navCalendar: "Calendar", navSettings: "Settings",
+    paused: "Paused", payAuto: "Auto", payManual: "Manual", statusActive: "Active",
+    cycle_weekly: "Weekly", cycle_monthly: "Monthly", cycle_quarterly: "Quarterly", cycle_semiannual: "Every 6 mo", cycle_yearly: "Yearly",
+    thService: "Service", thAmount: "Amount", thCycle: "Cycle", thNext: "Next charge", thMethod: "Method", thCategory: "Category", thActions: "Actions",
+    searchPh: "Search name or category", sortDefault: "Default order", sortAsc: "Amount ↑", sortDesc: "Amount ↓",
+    filterAll: "All", filterPay: "Payment", filterStatus: "Status", btnAdd: "Add subscription",
+    actEdit: "Edit", actPause: "Pause", actResume: "Resume", actDelete: "Delete",
+    actPauseTitle: "Pause (excluded from stats & reminders)",
+    listPrice: "List", paidLabel: "Paid", rebateLabel: "Rebate", savePrefix: "save",
+    carShared: "Shared plan", carSharedN: (n) => `Shared by ${n}`,
+    perMonth: "/mo", perCycle: "/cycle", monthlyTotalRow: "Monthly total",
+    fxCountPre: "Foreign currencies", fxCountPost: " · monthly avg",
+    fxSnap: (d) => `Rate snapshot ${d}`, fxLive: "By current rates",
+    fxNote: (n, list) => `${n} more foreign-currency subscriptions (${list}) have no rates yet and are excluded. Add them under Settings → Manual rates.`,
+    resumedOk: (n) => `Resumed "${n}"`, pausedOk: (n) => `Paused "${n}" - excluded from stats & reminders. Resume anytime.`,
+    actFail: "Action failed",
+    settingsManualRates: "Manual rates", settingsPath: "Settings",
   },
 };
 let LANG = localStorage.getItem("subdeck-lang");
@@ -69,6 +101,10 @@ function applyStaticI18n() {
     const v = t(el.dataset.i18n);
     if (v != null) el.textContent = v;
   });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+    const v = t(el.dataset.i18nPh);
+    if (v != null) el.placeholder = v;
+  });
   const btn = $("#lang-toggle");
   if (btn) { btn.textContent = LANG === "zh" ? "EN" : "中文"; btn.title = LANG === "zh" ? "Switch to English" : "切换为中文"; }
 }
@@ -76,7 +112,8 @@ function applyStaticI18n() {
 /* ---------------- 常量 ---------------- */
 const PALETTE = ["#ef5350", "#ab63f6", "#5c9dff", "#26a69a", "#66bb6a",
   "#ffa726", "#ff7043", "#ec407a", "#8d6e63", "#78909c"];
-const CYCLE_LABEL = { weekly: "每周", monthly: "每月", quarterly: "每季度", semiannual: "每半年", yearly: "每年" };
+const cycleLabel = (c) => t("cycle_" + c) || c;
+const CYCLE_LABEL = new Proxy({}, { get: (_, k) => cycleLabel(k) });   // 兼容旧 CYCLE_LABEL[c] 写法
 const CAT_LABEL = { video: "视频", music: "音乐", cloud: "云服务", software: "软件", network: "网络",
   game: "游戏", news: "资讯", shopping: "购物", other: "其他" };
 const SYMBOL = { CNY: "¥", USD: "$", EUR: "€", JPY: "¥", GBP: "£", KRW: "₩", HKD: "HK$", TWD: "NT$" };
@@ -664,7 +701,7 @@ function renderSubs() {
   $("#subs-tbody").innerHTML = subs.length ? subs.map((s) => `
     <tr class="${s.active ? "" : "row-paused"}">
       <td><div class="sub-name">${avatarHTML(s, "avatar sub-table-logo")}
-        <div><div class="n">${esc(s.name)}${s.active ? "" : ` <span class="paused-tag">已暂停</span>`}</div>
+        <div><div class="n">${esc(s.name)}${s.active ? "" : ` <span class="paused-tag">${t("paused")}</span>`}</div>
         ${s.category ? `<div class="cat-tag">${esc(catLabel(s.category))}</div>` : ""}</div></div></td>
       <td class="ta-r amount-cell">${subAmtHTML(s)}
         ${s.currency !== base && s.amount_converted != null
@@ -672,15 +709,15 @@ function renderSubs() {
       <td>${CYCLE_LABEL[s.cycle]}</td>
       <td>${s.active
         ? `<span class="due-badge ${dueClass(s.days_until)}">${fmtDate(s.next_billing_date)} · ${dueLabel(s.days_until)}</span>`
-        : `<span class="due-badge paused">已暂停</span>`}</td>
-      <td><span class="pay-tag pay-${s.payment_method}">${s.payment_method === "auto" ? "自动" : "手动"}</span>${carBadgeHTML(s) ? ` <span class="car-badge">${carBadgeHTML(s)}</span>` : ""}</td>
+        : `<span class="due-badge paused">${t("paused")}</span>`}</td>
+      <td><span class="pay-tag pay-${s.payment_method}">${payLabel(s.payment_method)}</span>${carBadgeHTML(s) ? ` <span class="car-badge">${carBadgeHTML(s)}</span>` : ""}</td>
       <td class="muted">${esc(catLabel(s.category))}</td>
       <td class="ta-r"><div class="row-actions">
-        <button class="icon-btn" data-act="edit" data-id="${s.id}" title="编辑"><svg viewBox="0 0 24 24"><path d="m16.5 3.5 4 4L8 20l-5 1 1-5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+        <button class="icon-btn" data-act="edit" data-id="${s.id}" title="${t("actEdit")}"><svg viewBox="0 0 24 24"><path d="m16.5 3.5 4 4L8 20l-5 1 1-5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
         ${s.active
-          ? `<button class="icon-btn" data-act="pause" data-id="${s.id}" title="暂停（不进统计与提醒）"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>`
-          : `<button class="icon-btn" data-act="resume" data-id="${s.id}" title="恢复"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5Z" fill="currentColor"/></svg></button>`}
-        <button class="icon-btn" data-act="del" data-id="${s.id}" title="删除"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          ? `<button class="icon-btn" data-act="pause" data-id="${s.id}" title="${t("actPauseTitle")}"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>`
+          : `<button class="icon-btn" data-act="resume" data-id="${s.id}" title="${t("actResume")}"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5Z" fill="currentColor"/></svg></button>`}
+        <button class="icon-btn" data-act="del" data-id="${s.id}" title="${t("actDelete")}"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div></td>
     </tr>`).join("")
     : `<tr><td colspan="7"><div class="pending-empty">${t("noSubs")}</div></td></tr>`;
@@ -697,13 +734,13 @@ function subAmtHTML(s, compact) {
   if (rebate <= 0) {
     const saved = Math.round((s.amount - paid) * 100) / 100;
     const sub = saved > 0
-      ? `<span class="amt-sub">标价 ${f(s.amount, s.currency)}${compact ? "" : ` · 省 ${f(saved, s.currency)}`}</span>`
+      ? `<span class="amt-sub">${t("listPrice")} ${f(s.amount, s.currency)}${compact ? "" : ` · ${t("savePrefix")} ${f(saved, s.currency)}`}</span>`
       : "";
     return `${fmtMoney(paid, s.currency)}${sub}`;
   }
   const net = Math.round(Math.max(0, paid - rebate) * 100) / 100;
-  const first = hasCar ? "实付" : "标价";
-  return `${fmtMoney(net, s.currency)}<span class="amt-sub">${first} ${f(paid, s.currency)} · <span class="amt-rebate">回收 ${f(rebate, s.currency)}</span></span>`;
+  const first = hasCar ? t("paidLabel") : t("listPrice");
+  return `${fmtMoney(net, s.currency)}<span class="amt-sub">${first} ${f(paid, s.currency)} · <span class="amt-rebate">${t("rebateLabel")} ${f(rebate, s.currency)}</span></span>`;
 }
 
 /* v1.6.20-beta.7 拼车胶囊：状态 + 省额一个胶囊说完（手机独立行 / 表格徽章共用） */
@@ -711,30 +748,30 @@ function carBadgeHTML(s) {
   const mode = s.share_mode;
   if (mode !== "paid" && mode !== "split") return "";
   const saved = Math.round((s.amount - s.share_base) * 100) / 100;
-  const who = mode === "paid" ? "拼车" : `拼车 ${s.share_count} 人`;
-  return saved > 0 ? `${who} · 省 ${fmtMoneyShort(saved, s.currency)}` : who;
+  const who = mode === "paid" ? t("carShared") : t("carSharedN", s.share_count);
+  return saved > 0 ? `${who} · ${t("savePrefix")} ${fmtMoneyShort(saved, s.currency)}` : who;
 }
 
   // 手机卡片（左滑露出编辑/暂停/删除，卡片本体纯展示；手势判定见 initSwipe）
   $("#subs-cards").innerHTML = subs.length ? subs.map((s) => `
     <div class="swipe-wrap">
       <div class="swipe-actions">
-        <button class="swipe-btn edit" data-act="edit" data-id="${s.id}"><svg viewBox="0 0 24 24"><path d="m16.5 3.5 4 4L8 20l-5 1 1-5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>编辑</span></button>
+        <button class="swipe-btn edit" data-act="edit" data-id="${s.id}"><svg viewBox="0 0 24 24"><path d="m16.5 3.5 4 4L8 20l-5 1 1-5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>${t("actEdit")}</span></button>
         ${s.active
-          ? `<button class="swipe-btn pause" data-act="pause" data-id="${s.id}"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span>暂停</span></button>`
-          : `<button class="swipe-btn pause" data-act="resume" data-id="${s.id}"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5Z" fill="currentColor"/></svg><span>恢复</span></button>`}
-        <button class="swipe-btn del" data-act="del" data-id="${s.id}"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>删除</span></button>
+          ? `<button class="swipe-btn pause" data-act="pause" data-id="${s.id}"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span>${t("actPause")}</span></button>`
+          : `<button class="swipe-btn pause" data-act="resume" data-id="${s.id}"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5Z" fill="currentColor"/></svg><span>${t("actResume")}</span></button>`}
+        <button class="swipe-btn del" data-act="del" data-id="${s.id}"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${t("actDelete")}</span></button>
       </div>
       <div class="sub-card ${s.active ? "" : "row-paused"}">
         ${avatarHTML(s)}
         <div class="mid">
           <div class="n">${esc(s.name)}</div>
           <div class="meta">
-            <span class="pay-tag pay-${s.payment_method}">${s.payment_method === "auto" ? "自动" : "手动"}</span>
-            <span>${CYCLE_LABEL[s.cycle]}</span>
+            <span class="pay-tag pay-${s.payment_method}">${payLabel(s.payment_method)}</span>
+            <span>${cycleLabel(s.cycle)}</span>
             ${s.category ? `<span>${esc(catLabel(s.category))}</span>` : ""}
-            ${s.currency !== base && s.amount_converted != null ? `<span class="fx-badge">≈ ${fmtMoney(s.amount_converted, base)}/期</span>` : ""}
-            ${s.active ? "" : `<span class="paused-tag">已暂停</span>`}
+            ${s.currency !== base && s.amount_converted != null ? `<span class="fx-badge">≈ ${fmtMoney(s.amount_converted, base)}${t("perCycle")}</span>` : ""}
+            ${s.active ? "" : `<span class="paused-tag">${t("paused")}</span>`}
           </div>
           ${carBadgeHTML(s) ? `<div class="badge-row"><span class="car-badge-lg">${carBadgeHTML(s)}</span></div>` : ""}
         </div>
@@ -742,7 +779,7 @@ function carBadgeHTML(s) {
           <div class="amt">${subAmtHTML(s, true)}</div>
           ${s.active
             ? `<div class="due-row"><span class="due-badge ${dueClass(s.days_until)}">${dueLabel(s.days_until)}</span><span class="muted small">${fmtDate(s.next_billing_date)}</span></div>`
-            : `<div class="due-row"><span class="due-badge paused">已暂停</span></div>`}
+            : `<div class="due-row"><span class="due-badge paused">${t("paused")}</span></div>`}
         </div>
       </div>
     </div>`).join("")
@@ -761,23 +798,23 @@ function renderFxSummary() {
   }
   box.classList.remove("hidden");
   $(".fx-count").textContent = fx.count;
-  $(".fx-total").textContent = `≈ ${fmtMoney(fx.total_monthly, base)}/月`;
+  $(".fx-total").textContent = `≈ ${fmtMoney(fx.total_monthly, base)}${t("perMonth")}`;
   const up = state.settings.rates_updated_at || "";
-  $(".fx-date").textContent = up ? `按汇率快照 ${up.slice(5, 10)}` : "按当前汇率";
+  $(".fx-date").textContent = up ? t("fxSnap", up.slice(5, 10)) : t("fxLive");
   const open = localStorage.getItem("subdeck-fx-open") === "1";
   bar.dataset.open = open ? "1" : "0";
   detail.classList.toggle("hidden", !open);
   const note = fx.missing_count
-    ? `<div class="fx-note">另有 ${fx.missing_count} 笔外币订阅（${fx.missing_currencies.map((c) => esc(c)).join("、")}）因暂无汇率未计入，可在「设置 → 手动汇率」补录后纳入。</div>`
+    ? `<div class="fx-note">${t("fxNote", fx.missing_count, fx.missing_currencies.map((c) => esc(c)).join(LANG === "en" ? ", " : "、"))}</div>`
     : "";
   const rows = fx.items.map((i) => `
     <div class="fx-item">
-      <span class="fx-name">${esc(i.name)}<span class="fx-sub">${CYCLE_LABEL[i.cycle] || i.cycle} ${fmtMoney(i.amount, i.currency)}</span></span>
-      <span class="fx-amount">≈ ${fmtMoney(i.monthly_cost, base)}/月</span>
+      <span class="fx-name">${esc(i.name)}<span class="fx-sub">${cycleLabel(i.cycle)} ${fmtMoney(i.amount, i.currency)}</span></span>
+      <span class="fx-amount">≈ ${fmtMoney(i.monthly_cost, base)}${t("perMonth")}</span>
     </div>`).join("");
   detail.innerHTML =
     note + rows +
-    `<div class="fx-item fx-total-row"><span class="fx-name">月均合计</span><span class="fx-amount">≈ ${fmtMoney(fx.total_monthly, base)}/月</span></div>`;
+    `<div class="fx-item fx-total-row"><span class="fx-name">${t("monthlyTotalRow")}</span><span class="fx-amount">≈ ${fmtMoney(fx.total_monthly, base)}/月</span></div>`;
 }
 $("#fx-bar").addEventListener("click", () => {
   const open = localStorage.getItem("subdeck-fx-open") !== "1";
@@ -797,11 +834,9 @@ document.addEventListener("click", async (e) => {
     const active = btn.dataset.act === "resume" ? 1 : 0;
     try {
       await api(`/api/subscriptions/${id}`, { method: "PUT", body: { active } });
-      toast(active
-        ? `已恢复「${sub.name}」`
-        : `已暂停「${sub.name}」，不进统计与提醒，随时可恢复`);
+      toast(active ? t("resumedOk", sub.name) : t("pausedOk", sub.name));
       await refreshData(); renderAll();
-    } catch (err) { toast(err.message || "操作失败"); }
+    } catch (err) { toast(err.message || t("actFail")); }
     return;
   }
   if (btn.dataset.act === "del" && confirm(t("confirmDel", sub.name))) {
@@ -869,8 +904,8 @@ $("#search-input").addEventListener("input", (e) => {
 /* v1.6.14 筛选升级：三按钮 chips：全部（一键清空）+ 付款方式/订阅状态（循环切换，含无筛选档） */
 const PAY_CYCLE = [null, "manual", "auto"];          // 循环含无筛选档：裸名→手动→自动→裸名
 const STATUS_CYCLE = [null, "active", "paused"];     // 裸名→活跃→已暂停→裸名
-const PAY_LABEL = { manual: "手动", auto: "自动" };
-const STATUS_LABEL = { active: "活跃", paused: "已暂停" };
+const payLabel = (m) => t(m === "auto" ? "payAuto" : "payManual");
+const statusLabel = (m) => t(m === "active" ? "statusActive" : "paused");
 
 function nextCycle(cur, cycle) {
   return cycle[(cycle.indexOf(cur) + 1) % cycle.length];   // null→第1档→…→绕回 null
@@ -882,12 +917,12 @@ function renderFilterChips() {
   all.classList.toggle("active", cleared);   // 有任意筛选生效时「全部」退高亮变灰（仍可点击重置）
   if (state.payDim) {
     pay.classList.add("armed");
-    pay.innerHTML = `<span class="dim">付款方式：</span>${PAY_LABEL[state.payDim]}`;
-  } else { pay.classList.remove("armed"); pay.textContent = "付款方式"; }
+    pay.innerHTML = `<span class="dim">${t("filterPay")}：</span>${payLabel(state.payDim)}`;
+  } else { pay.classList.remove("armed"); pay.textContent = t("filterPay"); }
   if (state.statusDim) {
     status.classList.add("armed");
-    status.innerHTML = `<span class="dim">订阅状态：</span>${STATUS_LABEL[state.statusDim]}`;
-  } else { status.classList.remove("armed"); status.textContent = "订阅状态"; }
+    status.innerHTML = `<span class="dim">${t("filterStatus")}：</span>${statusLabel(state.statusDim)}`;
+  } else { status.classList.remove("armed"); status.textContent = t("filterStatus"); }
   updateChipsOverflow();
 }
 
@@ -994,11 +1029,11 @@ function currentSub() {
 $("#btn-add").addEventListener("click", () => openModal());
 
 /* 排序按钮：默认 → 金额 ↑ → 金额 ↓ 循环（按折算后金额） */
-const SORT_LABEL = { "": "默认排序", asc: "金额 ↑", desc: "金额 ↓" };
+const SORT_LABEL = () => ({ "": t("sortDefault"), asc: t("sortAsc"), desc: t("sortDesc") });
 $("#btn-sort").addEventListener("click", () => {
   const order = ["", "asc", "desc"];
   state.sort = order[(order.indexOf(state.sort) + 1) % order.length];
-  $("#btn-sort").textContent = SORT_LABEL[state.sort];
+  $("#btn-sort").textContent = SORT_LABEL()[state.sort];
   renderSubs();
 });
 $("#btn-cancel").addEventListener("click", () => $("#modal-mask").classList.add("hidden"));
@@ -1022,7 +1057,7 @@ async function renderRebates(subId) {
         <span class="rebate-date">${past ? fmtDateY(r.date) : fmtDate(r.date)}</span>
         <span class="rebate-note" title="${esc(r.note)}">${esc(r.note || "回收")}${past ? `<em class="rebate-flag">上一周期</em>` : ""}</span>
         <span class="rebate-amt">-${fmtMoney(r.amount, cur)}</span>
-        <button type="button" class="icon-btn" data-rebate-del="${r.id}" title="删除"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 7h14M9 7V5h6v2m-7 0 1 13h6l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="icon-btn" data-rebate-del="${r.id}" title="${t("actDelete")}"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 7h14M9 7V5h6v2m-7 0 1 13h6l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
       </div>`;
     const curRows = d.rebates.filter((r) => r.in_current_cycle);
     const pastRows = d.rebates.filter((r) => !r.in_current_cycle);
