@@ -109,11 +109,11 @@ jobs:
 
       - name: Install verified ugcli
         run: |
-          tool=ugcli-v1.1.0.13-linux-amd64
+          tool=ugcli-v1.1.0.31-linux-amd64
           curl -fsSL --connect-timeout 15 --max-time 60 --retry 2 --retry-all-errors \
             "https://osswaf.ugnas.com/pro/ugcli/download/$tool" \
             -o "$RUNNER_TEMP/$tool"
-          echo "c455dd38def630db2566ae32d0850230ee89abbc948bd1df4819364e88b77713  $RUNNER_TEMP/$tool" | sha256sum -c -
+          echo "1156e7d5a980cfad4bd6f3bc08f09fd14918f2ae8a7e6632e8e052d24a87b3b6  $RUNNER_TEMP/$tool" | sha256sum -c -
           install -m 755 "$RUNNER_TEMP/$tool" /usr/local/bin/ugcli
           ugcli --version
 
