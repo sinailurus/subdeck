@@ -332,7 +332,7 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 .form-row.form-inline { flex-direction: row; align-items: flex-end; }   /* 覆盖 .form-row 的 column（v1.4.0 邮箱提醒面板） */
 .form-inline label { font-size: 13px; }
 .form-inline input[type="number"] { width: 90px; }
-.btn-row { display: flex; gap: 10px; margin-top: 12px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 
 /* ---------- 工具栏 ---------- */
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }

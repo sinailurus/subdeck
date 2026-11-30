@@ -142,7 +142,7 @@
         </div>
         <div class="cal-grid" id="cal-grid"></div>
         <p class="cal-month-total hidden" id="cal-month-total"></p>
-        <p class="muted small cal-hint">圆点为续费日，格内小字为当日合计金额；可翻看未来 12 个月。</p>
+        <p class="muted small cal-hint" data-i18n="calHint">圆点为续费日，格内小字为当日合计金额；可翻看未来 12 个月。</p>
       </div>
       <div class="panel">
         <h2 id="cal-detail-title">选择日期</h2>
@@ -397,9 +397,9 @@
       <div class="panel about" id="sett-about">
         <h2 data-i18n="navAbout">关于</h2>
         <p class="muted small">SubDeck <span id="about-version"></span> · PolyForm NC 1.0.0<br>
-        本项目在开发过程中使用了 AI 辅助，版权与最终决定权归仓库所有者。<br>
-        <a href="/assets/privacy-policy.html" target="_blank" rel="noopener">隐私政策</a> ·
-        <a href="https://github.com/sinailurus/subdeck/blob/main/TERMS.md" target="_blank" rel="noopener">用户协议</a></p>
+        <span data-i18n="aboutAi">本项目在开发过程中使用了 AI 辅助，版权与最终决定权归仓库所有者。</span><br>
+        <a href="/assets/privacy-policy.html" target="_blank" rel="noopener" data-i18n="linkPrivacy">隐私政策</a> ·
+        <a href="https://github.com/sinailurus/subdeck/blob/main/TERMS.md" target="_blank" rel="noopener" data-i18n="linkTerms">用户协议</a></p>
       </div>
           </div>
     </section>
@@ -437,14 +437,14 @@
 <!-- 导出备份包选项弹窗（v1.6.11）：敏感信息勾选。v1.6.19 起小型弹窗统一 .modal-confirm 居中卡片 -->
 <div id="export-mask" class="modal-mask modal-confirm-mask hidden">
   <div class="modal modal-confirm">
-    <h2>导出备份包</h2>
-    <p class="muted small" style="margin:10px 0 4px;">备份包含全部订阅、设置与图片。是否包含敏感信息（如邮箱提醒的 SMTP 授权码）？包含后在新环境导入即可直接使用，无需重新配置。</p>
+    <h2 data-i18n="exportTitle">导出备份包</h2>
+    <p class="muted small" style="margin:10px 0 4px;" data-i18n="exportDesc">备份包含全部订阅、设置与图片。是否包含敏感信息（如邮箱提醒的 SMTP 授权码）？包含后在新环境导入即可直接使用，无需重新配置。</p>
     <label style="display:flex; align-items:center; gap:8px; margin:12px 0; cursor:pointer;">
-      <input type="checkbox" id="export-sensitive"> 包含敏感信息（SMTP 授权码等）
+      <input type="checkbox" id="export-sensitive"> <span data-i18n="exportSensitive">包含敏感信息（SMTP 授权码等）</span>
     </label>
     <div class="modal-foot">
-      <button type="button" id="btn-export-cancel" class="btn ghost">取消</button>
-      <button type="button" id="btn-export-go" class="btn">导出</button>
+      <button type="button" id="btn-export-cancel" class="btn ghost" data-i18n="btnCancel">取消</button>
+      <button type="button" id="btn-export-go" class="btn" data-i18n="exportGo">导出</button>
     </div>
   </div>
 </div>
