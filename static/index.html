@@ -186,8 +186,9 @@
           </div>
           <p class="muted small" data-i18n="hintSkin">点缀玻璃：背景柔和色晕 + 卡片实色，最稳；重度玻璃：卡片半透明毛玻璃，可与背景图搭配使用。</p>
         </div>
-        <div class="form-row">
+        <div class="form-row" id="bg-image-row">
           <label data-i18n="lblBgImage">背景图</label>
+          <p class="muted small" id="bg-solid-note" data-i18n="bgSolidNote" hidden>实色风格不显示背景图与色晕；切换到点缀玻璃或重度玻璃后即可生效。</p>
           <div class="bg-editor">
             <div class="preset-row" id="bg-presets">
               <button type="button" class="preset-swatch" data-preset="preset:aurora" style="background-image:url('/assets/bg/aurora.jpg')" title="极光"></button>
@@ -337,20 +338,26 @@
           <label data-i18n="lblNotifyEmails">收件邮箱（多个用逗号分隔）</label>
           <input type="text" id="f-notify-emails" placeholder="you@qq.com, other@163.com" autocomplete="off">
         </div>
-        <div class="form-row form-inline">
-          <label data-i18n="lblLeadDays">提前天数（1-30）</label>
-          <input type="number" id="f-notify-lead" min="1" max="30" value="3">
-          <label data-i18n="lblSendHour">每天发送时间（0-23 点）</label>
-          <input type="number" id="f-notify-hour" min="0" max="23" value="8">
+        <div class="form-inline-grid">
+          <div class="f-unit">
+            <label data-i18n="lblLeadDays">提前天数（1-30）</label>
+            <input type="number" id="f-notify-lead" min="1" max="30" value="3">
+          </div>
+          <div class="f-unit">
+            <label data-i18n="lblSendHour">每天发送时间（0-23 点）</label>
+            <input type="number" id="f-notify-hour" min="0" max="23" value="8">
+          </div>
         </div>
         <div class="form-row">
           <label data-i18n="lblSmtpHost">SMTP 服务器</label>
           <input type="text" id="f-smtp-host" placeholder="smtp.qq.com" autocomplete="off">
         </div>
-        <div class="form-row form-inline">
-          <label data-i18n="lblPort">端口</label>
-          <input type="number" id="f-smtp-port" min="1" max="65535" value="465">
-          <label class="check-row"><input type="checkbox" id="f-smtp-ssl" checked> <span data-i18n="lblSSL">SSL 加密</span></label>
+        <div class="form-inline-grid">
+          <div class="f-unit">
+            <label data-i18n="lblPort">端口</label>
+            <input type="number" id="f-smtp-port" min="1" max="65535" value="465">
+          </div>
+          <label class="check-row f-unit-check"><input type="checkbox" id="f-smtp-ssl" checked> <span data-i18n="lblSSL">SSL 加密</span></label>
         </div>
         <div class="form-row">
           <label data-i18n="lblSmtpUser">发件邮箱（SMTP 用户名）</label>
