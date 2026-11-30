@@ -121,7 +121,9 @@ jobs:
         working-directory: ugreen/subdeck-app
         run: |
           ugcli check
-          ugcli pack --arch all --build "${{ inputs.build_number }}" --product-series all
+          # ugcli 1.1.0.31 的 --arch all 与 --product-series all 组合只出首个产品线，按线分两次打包
+          ugcli pack --arch all --build "${{ inputs.build_number }}" --product-series homeagent
+          ugcli pack --arch all --build "${{ inputs.build_number }}" --product-series nasync
 
       - name: Generate checksums
         working-directory: ugreen/subdeck-app/build_dir/pkgs/upk
