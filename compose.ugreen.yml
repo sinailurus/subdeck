@@ -3,7 +3,7 @@
 # 详细步骤与注意事项见 README「绿联 UGOS」小节
 services:
   subdeck:
-    image: ghcr.nju.edu.cn/sinailurus/subdeck:latest   # 国内默认走南大代理；可直连 ghcr.io 时改成 ghcr.io/sinailurus/subdeck:latest
+    image: docker.io/sinailurus/subdeck:latest             # CI 自动构建的 Docker Hub 镜像
     user: "0:0"                                         # 必须保留：入口脚本以 root 自动修复数据目录权限后降权运行
     container_name: subdeck
     restart: unless-stopped

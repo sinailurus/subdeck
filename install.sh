@@ -21,8 +21,7 @@ set -euo pipefail
 PORT="8300"
 PASSWORD=""
 DIR="/opt/subdeck"
-IMAGE_CN="ghcr.nju.edu.cn/sinailurus/subdeck:latest"
-IMAGE_INTL="ghcr.io/sinailurus/subdeck:latest"
+IMAGE_DEFAULT="docker.io/sinailurus/subdeck:latest"
 
 PW_SET=0
 while [ $# -gt 0 ]; do
@@ -117,7 +116,7 @@ AUTH_PASSWORD=${PASSWORD}
 TZ=Asia/Shanghai
 SUBDECK_PORT=${PORT}
 SUBDECK_DATA=./data
-SUBDECK_IMAGE=${IMAGE_CN}
+SUBDECK_IMAGE=${IMAGE_DEFAULT}
 EOF
 chmod 600 .env
 
@@ -126,7 +125,7 @@ cat > docker-compose.yml <<'EOF'
 # 数据在 ./data 目录；升级：docker compose pull && docker compose up -d
 services:
   subdeck:
-    image: ${SUBDECK_IMAGE:-ghcr.nju.edu.cn/sinailurus/subdeck:latest}
+    image: ${SUBDECK_IMAGE:-docker.io/sinailurus/subdeck:latest}
     container_name: subdeck
     restart: unless-stopped
     user: "0:0"            # 修权限必需，勿删（服务进程自动降权运行）
@@ -141,11 +140,8 @@ services:
 EOF
 
 # ---------- 拉镜像并启动 ----------
-echo "==> 拉取镜像（国内走南大中转，失败自动切官方源）..."
-if ! docker pull "$IMAGE_CN"; then
-  echo "==> 南大中转拉取失败，改用官方源 ghcr.io ..."
-  sed -i "s|^SUBDECK_IMAGE=.*|SUBDECK_IMAGE=${IMAGE_INTL}|" .env
-fi
+echo "==> 拉取镜像（Docker Hub）..."
+docker pull "$IMAGE_DEFAULT"
 
 $COMPOSE up -d
 

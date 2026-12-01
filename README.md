@@ -49,19 +49,15 @@ curl -fsSL https://cdn.jsdelivr.net/gh/sinailurus/subdeck@main/install.sh | bash
 
 ### 方式二：使用预构建镜像（NAS / Docker 用户，推荐）
 
-直接使用 CI 发布好的官方镜像，无需本地构建。把 `docker-compose.yml` 里的 `image:` 一行换成：
+直接使用 CI 发布好的官方镜像，无需本地构建。`docker-compose.yml` 里的 `image:` 已指向 Docker Hub 官方镜像：
 
 ```yaml
-image: ghcr.io/sinailurus/subdeck:latest
+image: docker.io/sinailurus/subdeck:latest
 ```
 
-国内拉 GHCR 失败或很慢时，换南大代理地址（内容与官方镜像完全一致，新版本发布约 10 分钟内同步）：
+国内拉取 Docker Hub 失败或很慢时，可在镜像地址前加已配置的 Registry 加速地址（各 NAS 应用商店或网络环境自带的加速器均可），或改用方式一的 .upk 应用包。
 
-```yaml
-image: ghcr.nju.edu.cn/sinailurus/subdeck:latest
-```
-
-生产环境建议固定版本号（如 `ghcr.nju.edu.cn/sinailurus/subdeck:1.6.18`），避免 `latest` 自动更新带来的意外变化。端口、密码、数据目录等其余配置与「方式三」一致；绿联 UGOS 用户也可用 [compose.ugreen.yml](compose.ugreen.yml)，把其中 `image:` 换成上面的地址即可（更推荐直接用上方的 .upk 应用包）。
+生产环境建议固定版本号（如 `docker.io/sinailurus/subdeck:1.7.1`），避免 `latest` 自动更新带来的意外变化。端口、密码、数据目录等其余配置与「方式三」一致；绿联 UGOS 用户也可用 [compose.ugreen.yml](compose.ugreen.yml)（更推荐直接用上方的 .upk 应用包）。
 
 ### 方式三：本地构建
 

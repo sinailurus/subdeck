@@ -17,7 +17,7 @@ permissions:
   packages: read
 
 env:
-  GHCR_IMAGE: ghcr.io/sinailurus/subdeck
+  IMAGE: docker.io/sinailurus/subdeck
 
 jobs:
   package:
@@ -41,7 +41,7 @@ jobs:
         run: |
           APP_VERSION="${{ env.APP_VERSION }}"
           test "$(awk '/^version:/ { print $2 }' ugreen/subdeck-app/project.yaml)" = "${APP_VERSION}"
-          grep -Fq "image: ${GHCR_IMAGE}:${APP_VERSION}" ugreen/subdeck-app/rootfs_common/docker-compose.yaml
+          grep -Fq "image: ${IMAGE}:${APP_VERSION}" ugreen/subdeck-app/rootfs_common/docker-compose.yaml
           # parameters key 与 compose 引用一致
           python3 - <<'EOF'
           import re, yaml
@@ -64,48 +64,48 @@ jobs:
         run: |
           mkdir -p ugreen/subdeck-app/rootfs_amd64/images ugreen/subdeck-app/rootfs_arm64/images
 
-      - name: Log in to GHCR
+      - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       # 按 index 中对应架构子清单的 digest 精确拉取：docker pull --platform 在带
       # attestation 的 OCI index 上有落地歧义（实测 arm64 pull 后 inspect 仍是 amd64）
       - name: Export amd64 image
         run: |
           V="${{ env.APP_VERSION }}"
-          token=$(curl -sf "https://ghcr.io/token?scope=repository:sinailurus/subdeck:pull" | jq -r .token)
+          token=$(curl -sf "https://auth.docker.io/token?service=registry.docker.io&scope=repository:sinailurus/subdeck:pull" | jq -r .token)
           digest=$(curl -sf -H "Authorization: Bearer $token" \
             -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json" \
-            "https://ghcr.io/v2/sinailurus/subdeck/manifests/${V}" | \
+            "https://registry-1.docker.io/v2/sinailurus/subdeck/manifests/${V}" | \
             jq -r '.manifests[] | select(.platform.architecture=="amd64" and .platform.os=="linux") | .digest')
           test -n "$digest"
-          docker pull "${GHCR_IMAGE}@${digest}"
-          docker tag "${GHCR_IMAGE}@${digest}" "${GHCR_IMAGE}:${V}"
-          test "$(docker image inspect ${GHCR_IMAGE}:${V} --format '{{.Architecture}}')" = "amd64"
+          docker pull "${IMAGE}@${digest}"
+          docker tag "${IMAGE}@${digest}" "${IMAGE}:${V}"
+          test "$(docker image inspect ${IMAGE}:${V} --format '{{.Architecture}}')" = "amd64"
           docker save \
             -o ugreen/subdeck-app/rootfs_amd64/images/subdeck-${V}-amd64.tar \
-            ${GHCR_IMAGE}:${V}
-          docker image rm ${GHCR_IMAGE}:${V}
+            ${IMAGE}:${V}
+          docker image rm ${IMAGE}:${V}
 
       - name: Export arm64 image
         run: |
           V="${{ env.APP_VERSION }}"
-          token=$(curl -sf "https://ghcr.io/token?scope=repository:sinailurus/subdeck:pull" | jq -r .token)
+          token=$(curl -sf "https://auth.docker.io/token?service=registry.docker.io&scope=repository:sinailurus/subdeck:pull" | jq -r .token)
           digest=$(curl -sf -H "Authorization: Bearer $token" \
             -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json" \
-            "https://ghcr.io/v2/sinailurus/subdeck/manifests/${V}" | \
+            "https://registry-1.docker.io/v2/sinailurus/subdeck/manifests/${V}" | \
             jq -r '.manifests[] | select(.platform.architecture=="arm64" and .platform.os=="linux") | .digest')
           test -n "$digest"
-          docker pull "${GHCR_IMAGE}@${digest}"
-          docker tag "${GHCR_IMAGE}@${digest}" "${GHCR_IMAGE}:${V}"
-          test "$(docker image inspect ${GHCR_IMAGE}:${V} --format '{{.Architecture}}')" = "arm64"
+          docker pull "${IMAGE}@${digest}"
+          docker tag "${IMAGE}@${digest}" "${IMAGE}:${V}"
+          test "$(docker image inspect ${IMAGE}:${V} --format '{{.Architecture}}')" = "arm64"
           docker save \
             -o ugreen/subdeck-app/rootfs_arm64/images/subdeck-${V}-arm64.tar \
-            ${GHCR_IMAGE}:${V}
-          docker image rm ${GHCR_IMAGE}:${V}
+            ${IMAGE}:${V}
+          docker image rm ${IMAGE}:${V}
 
       - name: Install verified ugcli
         run: |

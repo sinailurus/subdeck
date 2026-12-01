@@ -39,19 +39,15 @@ Download the latest archive from the [Releases](https://github.com/sinailurus/su
 
 ### Prebuilt image (NAS / Docker users, recommended)
 
-Use the official image published by CI, no local build needed. In `docker-compose.yml`, set:
+Use the official image published by CI, no local build needed. `docker-compose.yml` already points to the official Docker Hub image:
 
 ```yaml
-image: ghcr.io/sinailurus/subdeck:latest
+image: docker.io/sinailurus/subdeck:latest
 ```
 
-If GHCR is slow or unreachable from mainland China, use the NJU mirror (same content, synced within about 10 minutes of each release):
+If Docker Hub is slow or unreachable in your network, prepend a registry mirror you have configured, or use the .upk app package (option one) instead.
 
-```yaml
-image: ghcr.nju.edu.cn/sinailurus/subdeck:latest
-```
-
-For production, pin a version (e.g. `ghcr.nju.edu.cn/sinailurus/subdeck:1.6.18`) instead of `latest`. Other settings are the same as "Build locally". UGREEN users can also use [compose.ugreen.yml](compose.ugreen.yml) with the `image:` line replaced as above (the .upk app package remains the recommended route).
+For production, pin a version (e.g. `docker.io/sinailurus/subdeck:1.7.1`) instead of `latest`. Other settings are the same as "Build locally". UGREEN users can also use [compose.ugreen.yml](compose.ugreen.yml) (the .upk app package remains the recommended route).
 
 ### Build locally
 
