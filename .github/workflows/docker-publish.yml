@@ -3,8 +3,15 @@ name: docker-publish
 
 on:
   push:
-    branches: [main]
-    tags: ["v*"]
+    branches:
+      - main
+    tags:
+      - "v*"
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "tests/fixtures/**"
+      - "LICENSE"
   workflow_dispatch:
     inputs:
       force_release:
@@ -60,8 +67,51 @@ jobs:
             python "$t"
           done
 
+  # e2e 门禁：接口 / 浏览器全流程；红了不出镜像与安装包
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 起 e2e 服务并跑订阅主流程
+        run: |
+          export DATA_DIR=$(mktemp -d) AUTH_PASSWORD=test123
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8017 --log-level warning > server1.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:8017/api/health >/dev/null && break; sleep 0.5; done
+          curl -sf http://127.0.0.1:8017/api/health >/dev/null
+          SUBDECK_BASE=http://127.0.0.1:8017 python tests/e2e.py
+
+      - name: 起独立服务并跑回收记录 e2e（登录限速按服务隔离）
+        run: |
+          export DATA_DIR=$(mktemp -d) AUTH_PASSWORD=test123
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8018 --log-level warning > server2.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:8018/api/health >/dev/null && break; sleep 0.5; done
+          curl -sf http://127.0.0.1:8018/api/health >/dev/null
+          SUBDECK_BASE=http://127.0.0.1:8018 python tests/rebate_e2e.py
+
+      - name: 上传失败现场（服务日志）
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-fail
+          path: |
+            server1.log
+            server2.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+
   build-and-push:
-    needs: [verify-version, unit-tests]
+    needs: [verify-version, unit-tests, e2e]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -104,7 +154,7 @@ jobs:
   # v1.6.0 起：tag 推送时打包 Windows 一键部署包并挂到 GitHub Release
   # 2026-11-25 起beta标签不再发 Release（镜像照常推送），特例走 dispatch 的 force_release 开关
   build-windows:
-    needs: [verify-version, unit-tests]
+    needs: [verify-version, unit-tests, e2e]
     if: startsWith(github.ref, 'refs/tags/') && (!contains(github.ref, '-beta') || inputs.force_release)
     runs-on: windows-latest
     permissions:
@@ -155,7 +205,7 @@ jobs:
   # PyInstaller 不支持交叉编译：Intel 用 macos-15-intel，Apple Silicon 用 macos-15（M1）。
   # 注：macos-13/14 已于 2026 年退役，勿回退。
   build-macos:
-    needs: [verify-version, unit-tests]
+    needs: [verify-version, unit-tests, e2e]
     if: startsWith(github.ref, 'refs/tags/') && (!contains(github.ref, '-beta') || inputs.force_release)
     runs-on: ${{ matrix.os }}
     permissions:
