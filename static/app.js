@@ -357,7 +357,7 @@ const fmtDate = (iso) => { const d = new Date(iso + "T00:00:00"); return `${d.ge
 const fmtDateY = (iso) => { const d = new Date(iso + "T00:00:00"); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const dueLabel = (n) => n === 0 ? t("today") : n === 1 ? t("tomorrow") : t("daysLater", n);
 const dueClass = (n) => n <= 1 ? "due-soon" : n <= 3 ? "due-warn" : "due-ok";
-const catLabel = (c) => CAT_LABEL[c] || c || "—";
+const catLabel = (c) => (c ? CAT_LABEL[c] || c : "—");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const hashPick = (s) => PALETTE[[...String(s)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length];
