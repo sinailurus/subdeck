@@ -72,6 +72,11 @@ def init_db() -> None:
             conn.execute(
                 "ALTER TABLE subscriptions ADD COLUMN my_paid REAL NOT NULL DEFAULT 0"
             )
+        if "deleted_at" not in cols:
+            # 撤销删除（v1.7.1-beta.3）：删除先软删，24 小时后物理清理
+            conn.execute(
+                "ALTER TABLE subscriptions ADD COLUMN deleted_at TEXT NOT NULL DEFAULT ''"
+            )
         # 默认设置
         conn.executemany(
             "INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)",

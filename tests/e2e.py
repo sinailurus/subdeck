@@ -631,3 +631,37 @@ def bk_import_rollback_flow():
     call("DELETE", f"/api/subscriptions/{tid}", cookie=BK_COOKIE)
     call("PUT", "/api/settings", {"app_name": "SubDeck"}, cookie=BK_COOKIE)
 check("v1.6.11 导入覆盖+回滚闭环", bk_import_rollback_flow)
+
+# ---------------- 撤销删除（v1.7.1-beta.3 软删 + restore） ----------------
+def undo_delete_flow():
+    s, _ = call("POST", "/api/subscriptions",
+                {"name": "撤销测试订阅", "amount": 9.9, "currency": "CNY",
+                 "cycle": "monthly", "next_billing_date": "2026-12-15",
+                 "payment_method": "auto"}, cookie=C)
+    sid = s["id"]
+    call("POST", f"/api/subscriptions/{sid}/rebates",
+         {"date": "2026-12-01", "amount": 2.5, "note": ""}, cookie=C)
+    call("DELETE", f"/api/subscriptions/{sid}", cookie=C)
+    lst, _ = call("GET", "/api/subscriptions", cookie=C)
+    items = lst["items"] if isinstance(lst, dict) and "items" in lst else lst
+    assert all(x["id"] != sid for x in items), "删除后列表不应出现"
+    # 已删行的编辑/加回收记录面全部 404（lookup 排除已删）
+    call("PUT", f"/api/subscriptions/{sid}", {"name": "改名尝试"}, cookie=C, expect=404)
+    call("POST", f"/api/subscriptions/{sid}/rebates",
+         {"date": "2026-12-02", "amount": 1}, cookie=C, expect=404)
+    call("DELETE", f"/api/subscriptions/{sid}/logo", cookie=C, expect=404)
+    # restore：订阅与回收记录都回来
+    call("POST", f"/api/subscriptions/{sid}/restore", cookie=C)
+    lst2, _ = call("GET", "/api/subscriptions", cookie=C)
+    items2 = lst2["items"] if isinstance(lst2, dict) and "items" in lst2 else lst2
+    back = next(x for x in items2 if x["id"] == sid)
+    assert back["name"] == "撤销测试订阅", "恢复后名字不变"
+    rbs, _ = call("GET", f"/api/subscriptions/{sid}/rebates", cookie=C)
+    rb_items = rbs["items"] if isinstance(rbs, dict) and "items" in rbs else rbs
+    assert len(rb_items) >= 1, "恢复后回收记录应保留"
+    # 幂等面：已删行重复删除 404；恢复一个未删 id 404
+    call("DELETE", f"/api/subscriptions/{sid}", cookie=C)
+    call("DELETE", f"/api/subscriptions/{sid}", cookie=C, expect=404)
+    call("POST", f"/api/subscriptions/{sid}/restore", cookie=C)
+    call("POST", f"/api/subscriptions/{sid}/restore", cookie=C, expect=404)
+check("撤销删除：软删 404 面与 restore 闭环", undo_delete_flow)

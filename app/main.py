@@ -25,7 +25,7 @@ from .db import BG_DIR, LOGO_DIR, db, get_setting, init_db, set_setting
 from .ical import generate_ics
 from . import mailer
 
-APP_VERSION = "1.7.1-beta.2"
+APP_VERSION = "1.7.1-beta.3"
 if getattr(sys, "frozen", False):
     # PyInstaller 打包（Windows exe，v1.6.0）：静态资源解包在 sys._MEIPASS/static
     STATIC_DIR = os.path.join(sys._MEIPASS, "static")
@@ -470,6 +470,7 @@ def start_notify_scheduler():
     """后台线程：每日到点扫描到期订阅并发送提醒邮件（v1.4.0）。"""
     threading.Thread(target=mailer.scheduler_loop, args=(db, get_setting, set_setting),
                      daemon=True, name="notify-scheduler").start()
+    threading.Thread(target=purge_loop, daemon=True, name="purge-deleted").start()
 
 
 @app.get("/api/rates")
@@ -546,7 +547,7 @@ def _custom_payload(conn: sqlite3.Connection) -> dict:
     r, updated = rates.get_rates(conn)
     custom = _load_custom_rates(conn)
     cur_in_use = {row["currency"] for row in conn.execute(
-        "SELECT DISTINCT currency FROM subscriptions WHERE active=1")}
+        "SELECT DISTINCT currency FROM subscriptions WHERE active=1 AND deleted_at=''")}
     missing = sorted(c for c in cur_in_use
                      if c != base and c not in r and c not in custom)
     superseded = sorted(c for c in custom if c in r)
@@ -712,7 +713,7 @@ def list_subs(request: Request, filter: str = "all", search: str = "", status: s
     require_auth(request)
     with db() as conn:
         rows = conn.execute(
-            "SELECT * FROM subscriptions ORDER BY next_billing_date ASC").fetchall()
+            "SELECT * FROM subscriptions WHERE deleted_at='' ORDER BY next_billing_date ASC").fetchall()
         subs = [billing.ensure_rolled(conn, row) for row in rows]
         conn.commit()
         if filter in ALLOWED_PAY:
@@ -757,7 +758,7 @@ def update_sub(request: Request, sub_id: int, body: dict):
     require_auth(request)
     data = _validate(body, partial=True, lang=_lang(request))
     with db() as conn:
-        if not conn.execute("SELECT id FROM subscriptions WHERE id=?", (sub_id,)).fetchone():
+        if not conn.execute("SELECT id FROM subscriptions WHERE id=? AND deleted_at=''", (sub_id,)).fetchone():
             raise HTTPException(status_code=404, detail=L(request, "订阅不存在"))
         sets = ", ".join(f"{k}=?" for k in data)
         conn.execute(
@@ -771,16 +772,61 @@ def update_sub(request: Request, sub_id: int, body: dict):
 def delete_sub(request: Request, sub_id: int):
     require_auth(request)
     with db() as conn:
-        row = conn.execute("SELECT logo_file FROM subscriptions WHERE id=?", (sub_id,)).fetchone()
+        row = conn.execute("SELECT logo_file FROM subscriptions WHERE id=? AND deleted_at=''",
+                 (sub_id,)).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail=L(request, "订阅不存在"))
-        conn.execute("DELETE FROM subscriptions WHERE id=?", (sub_id,))
-        conn.execute("DELETE FROM rebates WHERE sub_id=?", (sub_id,))  # v1.6.20 级联清理回收记录
-        if row["logo_file"]:
-            path = os.path.join(LOGO_DIR, row["logo_file"])
-            if os.path.isfile(path):
-                os.remove(path)
+        now = datetime.datetime.now().isoformat(timespec="seconds")
+        # 软删（v1.7.1-beta.3 撤销删除）：前端 6 秒撤销窗口，24 小时后物理清理
+        conn.execute("UPDATE subscriptions SET deleted_at=?, updated_at=? WHERE id=?",
+                     (now, now, sub_id))
     return {"ok": True}
+
+
+@app.post("/api/subscriptions/{sub_id}/restore")
+def restore_sub(request: Request, sub_id: int):
+    """撤销删除：软删窗口内恢复订阅与回收记录、logo；已物理清理则 404。"""
+    require_auth(request)
+    with db() as conn:
+        row = conn.execute("SELECT id FROM subscriptions WHERE id=? AND deleted_at!=''",
+                           (sub_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail=L(request, "订阅不存在或已无法恢复"))
+        conn.execute("UPDATE subscriptions SET deleted_at='', updated_at=? WHERE id=?",
+                     (datetime.datetime.now().isoformat(timespec="seconds"), sub_id))
+    return {"ok": True}
+
+
+def purge_deleted():
+    """物理清理删除超 24 小时的订阅：连回收记录与 logo 文件一并清掉。"""
+    cutoff = (datetime.datetime.now()
+              - datetime.timedelta(hours=24)).isoformat(timespec="seconds")
+    with db() as conn:
+        rows = conn.execute(
+            "SELECT id, logo_file FROM subscriptions "
+            "WHERE deleted_at!='' AND deleted_at<?", (cutoff,)).fetchall()
+        if not rows:
+            return 0
+        for r in rows:
+            conn.execute("DELETE FROM rebates WHERE sub_id=?", (r["id"],))
+            if r["logo_file"]:
+                path = os.path.join(LOGO_DIR, r["logo_file"])
+                if os.path.isfile(path):
+                    os.remove(path)
+        conn.execute("DELETE FROM subscriptions WHERE deleted_at!='' AND deleted_at<?",
+                     (cutoff,))
+        return len(rows)
+
+
+def purge_loop():
+    """后台线程：启动先清一次，之后每 6 小时一轮物理清理。"""
+    purge_deleted()
+    while True:
+        time.sleep(6 * 3600)
+        try:
+            purge_deleted()
+        except Exception:
+            pass
 
 
 # ---------------------------------------------------------------- 回收记录（v1.6.20 回血口径）
@@ -840,7 +886,7 @@ def create_rebate(request: Request, sub_id: int, body: dict):
     require_auth(request)
     data = _validate_rebate(body, lang=_lang(request))
     with db() as conn:
-        if not conn.execute("SELECT id FROM subscriptions WHERE id=?", (sub_id,)).fetchone():
+        if not conn.execute("SELECT id FROM subscriptions WHERE id=? AND deleted_at=''", (sub_id,)).fetchone():
             raise HTTPException(status_code=404, detail=L(request, "订阅不存在"))
         now = datetime.datetime.now().isoformat(timespec="seconds")
         cur = conn.execute(
@@ -886,7 +932,7 @@ def upload_logo(request: Request, sub_id: int, file: UploadFile = File(...)):
     if not ext:
         raise HTTPException(status_code=400, detail=L(request, "仅支持 PNG / JPG / WebP 图片"))
     with db() as conn:
-        if not conn.execute("SELECT id FROM subscriptions WHERE id=?", (sub_id,)).fetchone():
+        if not conn.execute("SELECT id FROM subscriptions WHERE id=? AND deleted_at=''", (sub_id,)).fetchone():
             raise HTTPException(status_code=404, detail=L(request, "订阅不存在"))
         ts = int(datetime.datetime.now().timestamp())
         filename = f"sub_{sub_id}_{ts}.{ext}"
@@ -909,7 +955,8 @@ def clear_logo(request: Request, sub_id: int):
     """清除上传的 logo，恢复字母头像。"""
     require_auth(request)
     with db() as conn:
-        row = conn.execute("SELECT logo_file FROM subscriptions WHERE id=?", (sub_id,)).fetchone()
+        row = conn.execute("SELECT logo_file FROM subscriptions WHERE id=? AND deleted_at=''",
+                 (sub_id,)).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail=L(request, "订阅不存在"))
         conn.execute("UPDATE subscriptions SET logo_file=?, updated_at=? WHERE id=?",
@@ -1123,7 +1170,7 @@ def billing_calendar(request: Request, months: int = 12):
     with db() as conn:
         rows = conn.execute(
             "SELECT id,name,amount,currency,cycle,next_billing_date,category,logo_file "
-            "FROM subscriptions WHERE active=1").fetchall()
+            "FROM subscriptions WHERE active=1 AND deleted_at=''").fetchall()
         subs = [billing.ensure_rolled(conn, r) for r in rows]
     entries = []
     for s in subs:
@@ -1148,7 +1195,7 @@ def stats(request: Request):
     require_auth(request)
     with db() as conn:
         rows = conn.execute(
-            "SELECT * FROM subscriptions WHERE active=1 ORDER BY next_billing_date ASC").fetchall()
+            "SELECT * FROM subscriptions WHERE active=1 AND deleted_at='' ORDER BY next_billing_date ASC").fetchall()
         subs = [_with_rates(conn, billing.ensure_rolled(conn, r)) for r in rows]
         conn.commit()
         base = get_setting(conn, "base_currency", "CNY")
@@ -1262,7 +1309,7 @@ def _calendar_ics_impl(request: Request, token: str):
     with db() as conn:
         rows = conn.execute(
             "SELECT id,name,amount,currency,cycle,next_billing_date,notes "
-            "FROM subscriptions WHERE active=1").fetchall()
+            "FROM subscriptions WHERE active=1 AND deleted_at=''").fetchall()
         subs = [billing.ensure_rolled(conn, r) for r in rows]
         base = get_setting(conn, "base_currency", "CNY")
         calname = f"{get_setting(conn, 'app_name', 'SubDeck') or 'SubDeck'} 订阅账单"

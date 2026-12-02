@@ -94,7 +94,7 @@ def scan_entries(conn, lead_days: int) -> list[dict]:
     state = json.loads(get_setting(conn, "notify_state", "{}") or "{}")
     rows = conn.execute(
         "SELECT id,name,amount,currency,cycle,next_billing_date FROM subscriptions "
-        "WHERE active=1").fetchall()
+        "WHERE active=1 AND deleted_at=''").fetchall()
     out = []
     for r in rows:
         sub = ensure_rolled(conn, r)

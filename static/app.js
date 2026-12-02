@@ -8,7 +8,7 @@
 const STR = {
   zh: {
     today: "今天", tomorrow: "明天", daysLater: (n) => `${n} 天后`,
-    saved: "已保存", deleted: "已删除", confirmDel: (n) => `确认删除订阅「${n}」？此操作不可恢复。`,
+    saved: "已保存", deleted: "已删除", undoDeleted: (n) => `已删除「${n}」`, undo: "撤销", restoredOk: "已恢复",
     ratesRefreshed: "汇率已更新", ratesFail: "汇率刷新失败，请检查 NAS 网络后重试",
     settingsSaved: "设置已保存", copied: "已复制到剪贴板",
     logoInvalid: "仅支持 PNG / JPG / WebP 图片", logoTooBig: "图片不能超过 2MB",
@@ -155,7 +155,7 @@ const STR = {
   },
   en: {
     today: "Today", tomorrow: "Tomorrow", daysLater: (n) => `${n} days later`,
-    saved: "Saved", deleted: "Deleted", confirmDel: (n) => `Delete subscription "${n}"? This cannot be undone.`,
+    saved: "Saved", deleted: "Deleted", undoDeleted: (n) => `Deleted "${n}"`, undo: "Undo", restoredOk: "Restored",
     ratesRefreshed: "Exchange rates updated", ratesFail: "Failed to refresh rates. Check the NAS network and try again",
     settingsSaved: "Settings saved", copied: "Copied to clipboard",
     logoInvalid: "Only PNG / JPG / WebP images are supported", logoTooBig: "Image cannot exceed 2MB",
@@ -395,6 +395,29 @@ function toast(msg, ms = 2200) {
   clearTimeout(toast._tm);
   toast._tm = setTimeout(() => el.classList.add("hidden"), ms);
 }
+
+// 撤销条（v1.7.1-beta.3）：删除后 6 秒内可一键恢复；重复删除以最后一条为准
+function showUndoBar(name, subId) {
+  const bar = $("#undo-bar");
+  $("#undo-text").textContent = t("undoDeleted", name);
+  $("#btn-undo").textContent = t("undo");
+  showUndoBar._id = subId;
+  bar.classList.remove("hidden");
+  clearTimeout(showUndoBar._tm);
+  showUndoBar._tm = setTimeout(() => bar.classList.add("hidden"), 6000);
+}
+
+$("#btn-undo").addEventListener("click", async () => {
+  const id = showUndoBar._id;
+  if (!id) return;
+  $("#undo-bar").classList.add("hidden");
+  showUndoBar._id = null;
+  try {
+    await api(`/api/subscriptions/${id}/restore`, { method: "POST" });
+    toast(t("restoredOk"));
+    await refreshData(); renderAll();
+  } catch (err) { toast(err.message || t("actFail")); }
+});
 
 /* ---------------- API ---------------- */
 async function api(path, opts = {}) {
@@ -1065,10 +1088,12 @@ document.addEventListener("click", async (e) => {
     } catch (err) { toast(err.message || t("actFail")); }
     return;
   }
-  if (btn.dataset.act === "del" && confirm(t("confirmDel", sub.name))) {
-    await api(`/api/subscriptions/${id}`, { method: "DELETE" });
-    toast(t("deleted"));
-    await refreshData(); renderAll();
+  if (btn.dataset.act === "del") {
+    try {
+      await api(`/api/subscriptions/${id}`, { method: "DELETE" });
+      showUndoBar(sub.name, id);
+      await refreshData(); renderAll();
+    } catch (err) { toast(err.message || t("actFail")); }
   }
 });
 
@@ -1399,11 +1424,13 @@ $("#sub-form").addEventListener("submit", async (e) => {
 
 $("#btn-delete").addEventListener("click", async () => {
   const sub = currentSub();
-  if (!sub || !confirm(t("confirmDel", sub.name))) return;
-  await api(`/api/subscriptions/${sub.id}`, { method: "DELETE" });
-  $("#modal-mask").classList.add("hidden");
-  toast(t("deleted"));
-  await refreshData(); renderAll();
+  if (!sub) return;
+  try {
+    await api(`/api/subscriptions/${sub.id}`, { method: "DELETE" });
+    $("#modal-mask").classList.add("hidden");
+    showUndoBar(sub.name, sub.id);
+    await refreshData(); renderAll();
+  } catch (err) { if (err.message !== "unauthorized") toast(err.message || t("actFail")); }
 });
 
 /* ---------------- 设置 ---------------- */

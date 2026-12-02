@@ -22,7 +22,7 @@ from app import db as appdb  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 DB = Path(TMP) / "subdeck.db"
-NEW_COLS = {'subscriptions': ['share_count', 'my_paid']}
+NEW_COLS = {'subscriptions': ['share_count', 'my_paid', 'deleted_at']}
 NEW_TABLES = ['rebates']
 results = []
 
