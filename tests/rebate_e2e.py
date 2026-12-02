@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """回血口径 e2e：拼车 + 回收全链路（v1.6.20）。"""
-import json, urllib.request, urllib.error
+import json, os, urllib.request, urllib.error
 
-BASE = "http://127.0.0.1:8017"
+BASE = os.environ.get("SUBDECK_BASE", "http://127.0.0.1:8017")  # 与 e2e.py 同一约定
 def call(method, path, data=None, cookie=None, expect=200):
     h = {"Content-Type": "application/json"} if data is not None else {}
     if cookie: h["Cookie"] = cookie
