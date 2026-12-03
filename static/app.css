@@ -1006,3 +1006,40 @@ body[data-skin="glassplus"] .seg-btn.active { background: color-mix(in srgb, var
 .rebate-fold-cur .rebate-total { margin-top: 6px; }
 .rebate-add { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: 8px; align-items: center; }
 @media (max-width: 640px) { .rebate-add { grid-template-columns: 1fr 1fr; } }
+
+/* ================= 自建下拉与建议弹层（参照 Specus beta.14 原生 UI 清剿） =================
+   原生 select/datalist 的弹层由浏览器渲染：不可主题化，移动端 Chrome 上 datalist 甚至是全屏白板。
+   弃用原生控件：下拉用 select-wrap 按钮 + 弹层；输入建议用 suggest-anchor + 输入过滤弹层。 */
+.select-wrap { position: relative; }
+.select-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); color: var(--text); font-size: 14px; font-family: inherit;
+  outline: none; text-align: left; cursor: pointer;
+}
+.select-btn::after {
+  content: ""; flex: none; width: 7px; height: 7px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg) translateY(-2px);
+}
+.select-btn:focus {
+  outline: 2px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  border-color: var(--primary);
+}
+.suggest-anchor { position: relative; }
+.suggest {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30;
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+  overflow: hidden; max-height: 200px; overflow-y: auto;
+}
+.suggest:empty { display: none; }
+.suggest[hidden] { display: none; }
+.suggest-item {
+  padding: 9px 14px; font-size: 14px; color: var(--text); cursor: pointer;
+}
+.suggest-item:hover {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}

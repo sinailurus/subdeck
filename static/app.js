@@ -137,7 +137,7 @@ const STR = {
     logoUpload: "上传图片", logoReset: "恢复字母头像", logoLimit: "支持 PNG / JPG / WebP，≤2MB",
     fNotes: "备注", fActive: "订阅进行中",
     fActiveHint: "取消勾选 = 暂停：不进统计与待付款提醒、从日历消失，但保留记录，随时可恢复。",
-    btnDelete: "删除", btnCancel: "取消", btnSave: "保存",
+    btnDelete: "删除", btnCancel: "取消", btnSave: "保存", btnConfirm: "确认",
     statMonthly: "月均支出", statYearly: "年度支出", statActive: "活跃订阅", statPending: "即将扣费",
     statNet: "净成本", statPausedHint: (n) => `另有 ${n} 个已暂停`,
     titleNetMonthly: "扣除拼车分摊与回收后的月均成本；回收按计费周期摊销冲减",
@@ -285,7 +285,7 @@ const STR = {
     logoUpload: "Upload image", logoReset: "Reset to letter avatar", logoLimit: "PNG / JPG / WebP, ≤2MB",
     fNotes: "Notes", fActive: "Subscription active",
     fActiveHint: "Unchecking = paused: excluded from stats and payment reminders, hidden from the calendar. Records are kept and can be resumed anytime.",
-    btnDelete: "Delete", btnCancel: "Cancel", btnSave: "Save",
+    btnDelete: "Delete", btnCancel: "Cancel", btnSave: "Save", btnConfirm: "Confirm",
     statMonthly: "Monthly average", statYearly: "Yearly", statActive: "Active subscriptions", statPending: "Due soon",
     statNet: "Net cost", statPausedHint: (n) => `${n} paused`,
     titleNetMonthly: "Monthly average after carpool split and rebates; rebates are amortized over the billing cycle",
@@ -331,6 +331,50 @@ function applyStaticI18n() {
   });
   const btn = $("#lang-toggle");
   if (btn) { btn.textContent = LANG === "zh" ? "EN" : "中文"; btn.title = LANG === "zh" ? "Switch to English" : "切换为中文"; }
+}
+
+/* 自建下拉组件：替代原生 select（弹层由系统渲染、不可主题化、移动端观感割裂）。
+   options: [{val, label}]；返回 {get, set}；value 变更即时回调 onChange。 */
+function buildSelect(container, opts) {
+  const value0 = opts.value != null ? opts.value : (opts.options[0] && opts.options[0].val);
+  const api = { value: value0 };
+  const label = v => {
+    const o = opts.options.find(x => x.val === v);
+    return o ? o.label : (v || "");
+  };
+  container.classList.add("select-wrap");
+  container.innerHTML = `
+    <button type="button" class="select-btn" aria-haspopup="listbox">${esc(label(api.value))}</button>
+    <div class="suggest" role="listbox" hidden>${opts.options.map(o =>
+      `<div class="suggest-item" data-val="${esc(o.val)}">${esc(o.label)}</div>`).join("")}</div>`;
+  const btn = container.querySelector(".select-btn");
+  const pop = container.querySelector(".suggest");
+  const set = v => {
+    api.value = v;
+    btn.textContent = label(v);
+    if (opts.onChange) opts.onChange(v);
+  };
+  btn.addEventListener("click", () => { pop.hidden = !pop.hidden; });
+  pop.querySelectorAll(".suggest-item").forEach(it => it.addEventListener("click", () => {
+    set(it.dataset.val);
+    pop.hidden = true;
+  }));
+  api.set = set;
+  api.get = () => api.value;
+  return api;
+}
+
+/* 通用确认弹窗：替代原生 confirm（系统渲染、不可主题化）。onOk 异步时按钮自动防重复点击。 */
+function openConfirm(text, onOk, title) {
+  $("#confirm-title").textContent = title || t("btnConfirm");
+  $("#confirm-text").textContent = text;
+  $("#confirm-mask").classList.remove("hidden");
+  $("#confirm-ok").onclick = async () => {
+    const btn = $("#confirm-ok");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try { await onOk(); } finally { btn.disabled = false; $("#confirm-mask").classList.add("hidden"); }
+  };
 }
 
 /* ---------------- 常量 ---------------- */
@@ -491,16 +535,16 @@ async function loadAll() {
 }
 
 let currencyOptionsReady = false;
+const DEFAULT_CURRENCIES = ["CNY", "USD", "EUR", "JPY", "GBP", "HKD", "TWD", "KRW", "SGD"];
+let currencySuggestPool = DEFAULT_CURRENCIES;
 async function fillCurrencyOptions() {
   if (currencyOptionsReady) return;
-  const list = $("#currency-list");
-  if (!list || list.options.length) { currencyOptionsReady = true; return; }
   try {
     const r = await api("/api/currencies");
-    // v1.6.1 币种放开：ECB 30 种作为 datalist 提示项，其余小众币种可自由输入
-    list.innerHTML = r.currencies.map((c) => `<option value="${c}"></option>`).join("");
+    // v1.6.1 币种放开：ECB 30 种作为建议项，其余小众币种可自由输入
+    if (r.currencies && r.currencies.length) currencySuggestPool = r.currencies;
     currencyOptionsReady = true;
-  } catch { /* 失败时保留空表，打开表单时再试 */ }
+  } catch { /* 失败时保留默认表，打开表单时再试 */ }
 }
 
 async function refreshData() {
@@ -666,7 +710,61 @@ function applyTheme(theme) {
 }
 applyStaticI18n();
 $("#lang-toggle").addEventListener("click", () => setLang(LANG === "zh" ? "en" : "zh"));
-$("#f-lang").addEventListener("change", (e) => setLang(e.target.value));
+const langSel = buildSelect($("#f-lang"), {
+  options: [{ val: "zh", label: "中文" }, { val: "en", label: "English" }],
+  value: LANG,
+  onChange: (v) => setLang(v),
+});
+const cycleSel = buildSelect($("#f-cycle"), {
+  options: ["weekly", "monthly", "quarterly", "semiannual", "yearly"].map((c) => ({ val: c, label: cycleLabel(c) })),
+  value: "monthly",
+});
+$("#confirm-cancel").addEventListener("click", () => $("#confirm-mask").classList.add("hidden"));
+$("#confirm-mask").addEventListener("click", (e) => { if (e.target === $("#confirm-mask")) $("#confirm-mask").classList.add("hidden"); });
+
+/* 点击弹层外区域时收起所有自建下拉（只按 role=listbox 定位，避免误伤其他弹层） */
+document.addEventListener("click", (e) => {
+  document.querySelectorAll('.suggest[role="listbox"]').forEach(pop => {
+    if (!pop.hidden && !pop.parentElement.contains(e.target)) pop.hidden = true;
+  });
+}, true);
+
+/* 输入建议弹层（替代 datalist：移动端 Chrome 弹全屏白板、无法样式化）。
+   只挂本容器内的建议项，禁止全局 .suggest-item 选择（会误伤其他弹层）。 */
+function attachSuggest(input, pop, getOptions, toVal) {
+  let active = false;
+  const close = () => { pop.hidden = true; active = false; };
+  const render = () => {
+    const v = input.value.trim().toLowerCase();
+    const matches = getOptions().filter((o) =>
+      !v || o.label.toLowerCase().includes(v) || String(o.val).toLowerCase().includes(v)
+    ).slice(0, 12);
+    pop.innerHTML = matches.map((o) =>
+      `<div class="suggest-item" role="option" data-val="${esc(o.val)}">${esc(o.label)}</div>`).join("");
+    pop.hidden = matches.length === 0;
+    active = matches.length > 0;
+    pop.querySelectorAll(".suggest-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        input.value = toVal ? toVal(el.dataset.val) : el.dataset.val;
+        close();
+        input.dispatchEvent(new Event("input"));
+        input.focus();
+      });
+    });
+  };
+  input.addEventListener("input", render);
+  input.addEventListener("focus", render);
+  input.addEventListener("blur", () => setTimeout(() => { if (active) close(); }, 150));
+}
+
+attachSuggest($("#f-currency"), $("#currency-suggest"),
+  () => currencySuggestPool.map((c) => ({ val: c, label: c })));
+
+attachSuggest($("#f-category"), $("#category-suggest"), () => {
+  const custom = state.settings?.custom_categories || [];
+  return BUILT_IN_CATS.map(([k, label]) => ({ val: k, label })).concat(
+    custom.map((c) => ({ val: c, label: c })));
+});
 applyTheme(localStorage.getItem("subdeck-theme") ||
   (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#theme-toggle").addEventListener("click", () =>
@@ -1223,7 +1321,7 @@ function openModal(sub = null) {
   $("#f-id").value = sub?.id || "";
   $("#f-name").value = sub?.name || "";
   $("#f-amount").value = sub ? sub.amount : "";
-  $("#f-cycle").value = sub?.cycle || "monthly";
+  cycleSel.set(sub?.cycle || "monthly");
   $("#f-date").value = sub?.next_billing_date || new Date().toISOString().slice(0, 10);
   document.querySelector(`input[name="f-pay"][value="${sub?.payment_method || "auto"}"]`).checked = true;
   $("#f-category").value = sub?.category || "";
@@ -1396,7 +1494,7 @@ $("#sub-form").addEventListener("submit", async (e) => {
   const body = {
     name, amount: Number(amount),
     currency: $("#f-currency").value.trim().toUpperCase(),
-    cycle: $("#f-cycle").value,
+    cycle: cycleSel.get(),
     next_billing_date: $("#f-date").value,
     payment_method: document.querySelector('input[name="f-pay"]:checked').value,
     category: $("#f-category").value.trim(),
@@ -1434,15 +1532,22 @@ $("#btn-delete").addEventListener("click", async () => {
 });
 
 /* ---------------- 设置 ---------------- */
+function currencyOptionList() {
+  return state.ratesInfo.rates && Object.keys(state.ratesInfo.rates).length
+    ? Object.keys(state.ratesInfo.rates).sort()
+    : ["CNY", "USD", "EUR", "JPY", "GBP", "HKD", "TWD", "KRW", "SGD"];
+}
+let baseSel = null;
 function renderSettings() {
-  const sel = $("#set-base-currency");
-  if (!sel.options.length)
-    sel.innerHTML = state.ratesInfo.rates && Object.keys(state.ratesInfo.rates).length
-      ? Object.keys(state.ratesInfo.rates).sort().map((c) => `<option value="${c}">${c}</option>`).join("")
-      : ["CNY", "USD", "EUR", "JPY", "GBP", "HKD", "TWD", "KRW", "SGD"].map((c) => `<option value="${c}">${c}</option>`).join("");
-  sel.value = state.settings.base_currency;
+  if (!baseSel)
+    baseSel = buildSelect($("#set-base-currency"), {
+      options: currencyOptionList().map((c) => ({ val: c, label: c })),
+      value: state.settings.base_currency,
+    });
+  else
+    baseSel.set(state.settings.base_currency);
   $("#set-remind-days").value = state.settings.remind_days;
-  $("#f-lang").value = LANG;
+  langSel.set(LANG);
   // 邮箱提醒（v1.4.0）
   $("#f-notify-enabled").checked = !!state.settings.notify_enabled;
   $("#f-notify-emails").value = state.settings.notify_emails || "";
@@ -1638,12 +1743,7 @@ function renderCatChips() {
 }
 
 function renderCategoryOptions() {
-  const dl = $("#category-list");
-  if (!dl) return;
-  const custom = state.settings?.custom_categories || [];
-  dl.innerHTML =
-    BUILT_IN_CATS.map(([k, label]) => `<option value="${k}">${label}</option>`).join("") +
-    custom.map((c) => `<option value="${esc(c)}"></option>`).join("");
+  renderCategorySuggest();
 }
 
 async function saveCustomCats(cats, msg) {
@@ -1850,7 +1950,7 @@ $("#btn-save-settings").addEventListener("click", async () => {
   try {
     const oldBase = state.settings.base_currency;
     state.settings = await api("/api/settings", { method: "PUT", body: {
-      base_currency: $("#set-base-currency").value,
+      base_currency: baseSel.get(),
       remind_days: Number($("#set-remind-days").value),
     }});
     toast(t("settingsSaved"));
@@ -1986,7 +2086,7 @@ boot().catch((err) => {
     const file = fileInput.files[0];
     fileInput.value = "";
     if (!file) return;
-    if (!confirm(t("importConfirm", file.name))) return;
+    openConfirm(t("importConfirm", file.name), async () => {
     const fd = new FormData();
     fd.append("file", file);
     try {
@@ -2000,11 +2100,12 @@ boot().catch((err) => {
       btnRollback.classList.remove("hidden");
       note.textContent = t("lastImportNote", (j.exported_at || "").slice(0, 10), j.subscriptions, j.assets);
     } catch (e) { toast(t("importFail") + e.message); }
+    });
   });
 
   /* 回滚：恢复到最近一次导入前 */
-  btnRollback.addEventListener("click", async () => {
-    if (!confirm(t("rollbackConfirm"))) return;
+  btnRollback.addEventListener("click", () => {
+    openConfirm(t("rollbackConfirm"), async () => {
     try {
       const r = await fetch("/api/import/rollback", { method: "POST", credentials: "same-origin" });
       const j = await r.json();
@@ -2014,6 +2115,7 @@ boot().catch((err) => {
       btnRollback.classList.add("hidden");
       note.textContent = "";
     } catch (e) { toast(t("rollbackFail") + e.message); }
+    });
   });
 })();
 

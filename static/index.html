@@ -302,7 +302,7 @@
         <h2 data-i18n="navBasic">基本设置</h2>
         <div class="form-row">
           <label data-i18n="lblBase">基准币种（统计折算用）</label>
-          <select id="set-base-currency"></select>
+          <div id="set-base-currency"></div>
         </div>
         <div class="form-row">
           <label data-i18n="lblRemindDays">提前提醒天数（待付款区）</label>
@@ -310,10 +310,7 @@
         </div>
         <div class="form-row">
           <label data-i18n="lblLang">界面语言 / Language</label>
-          <select id="f-lang">
-            <option value="zh">中文</option>
-            <option value="en">English</option>
-          </select>
+          <div id="f-lang"></div>
         </div>
         <button id="btn-save-settings" class="btn primary" data-i18n="btnSaveSettings">保存设置</button>
       </div>
@@ -456,6 +453,18 @@
   </div>
 </div>
 
+<!-- 通用确认弹窗：替代原生 confirm（系统渲染、不可主题化） -->
+<div id="confirm-mask" class="modal-mask modal-confirm-mask hidden">
+  <div class="modal modal-confirm">
+    <h2 id="confirm-title"></h2>
+    <p class="muted small" id="confirm-text" style="margin:10px 0 4px;"></p>
+    <div class="modal-foot">
+      <button type="button" id="confirm-cancel" class="btn ghost" data-i18n="btnCancel">取消</button>
+      <button type="button" id="confirm-ok" class="btn danger" data-i18n="btnConfirm">确认</button>
+    </div>
+  </div>
+</div>
+
 <!-- 重置日历订阅链接确认弹窗（v1.6.19）：小型弹窗统一 .modal-confirm 居中卡片 -->
 <div id="ics-reset-mask" class="modal-mask modal-confirm-mask hidden">
   <div class="modal modal-confirm">
@@ -483,19 +492,15 @@
       </div>
       <div class="form-row">
         <label data-i18n="fCurrency">币种</label>
-        <input type="text" id="f-currency" list="currency-list" maxlength="8" autocomplete="off" spellcheck="false" placeholder="CNY / USD / USDT …">
-        <datalist id="currency-list"></datalist>
+        <div class="suggest-anchor">
+          <input type="text" id="f-currency" maxlength="8" autocomplete="off" spellcheck="false" placeholder="CNY / USD / USDT …">
+          <div class="suggest" id="currency-suggest" role="listbox" hidden></div>
+        </div>
         <p class="muted small" id="f-currency-hint" style="margin-top:4px;" data-i18n="fCurrencyHint">支持任意币种代码；无自动汇率的小众币种可在设置页手动补汇率。</p>
       </div>
       <div class="form-row">
         <label data-i18n="fCycle">周期</label>
-        <select id="f-cycle">
-          <option value="weekly" data-i18n="cycle_weekly">每周</option>
-          <option value="monthly" selected data-i18n="cycle_monthly">每月</option>
-          <option value="quarterly" data-i18n="cycle_quarterly">每季度</option>
-          <option value="semiannual" data-i18n="cycle_semiannual">每半年</option>
-          <option value="yearly" data-i18n="cycle_yearly">每年</option>
-        </select>
+        <div id="f-cycle"></div>
       </div>
       <div class="form-row">
         <label data-i18n="fNextDate">下次扣费日 *</label>
@@ -517,7 +522,7 @@
           <input id="f-mypaid" type="number" min="0" step="0.01" inputmode="decimal" data-i18n-ph="fSharePhPaid" placeholder="金额">
           <span class="share-unit" data-i18n="shareMyPaid">实付/期</span>
         </div>
-        <p class="muted small" style="margin-top:4px;">data-i18n="shareHint">严格平摊填总人数（含自己）；成员出的金额不一样，直接填你实际支付的部分，实付优先于人数。</p>
+        <p class="muted small" style="margin-top:4px;" data-i18n="shareHint">严格平摊填总人数（含自己）；成员出的金额不一样，直接填你实际支付的部分，实付优先于人数。</p>
       </div>
       <div class="form-row span-2" id="rebate-block" hidden>
         <label data-i18n="fRebateTitle">回收记录</label>
@@ -533,14 +538,10 @@
       </div>
       <div class="form-row">
         <label data-i18n="fCategory">分类</label>
-        <input id="f-category" list="category-list" maxlength="30" data-i18n-ph="fCategoryPh" placeholder="选择或输入">
-        <datalist id="category-list">
-          <option value="video" data-i18n="catVideo">视频</option><option value="music" data-i18n="catMusic">音乐</option>
-          <option value="cloud" data-i18n="catCloud">云服务</option><option value="software" data-i18n="catSoftware">软件</option>
-          <option value="network" data-i18n="catNetwork">网络</option><option value="game" data-i18n="catGame">游戏</option>
-          <option value="news" data-i18n="catNews">资讯</option><option value="shopping" data-i18n="catShopping">购物</option>
-          <option value="other" data-i18n="catOther">其他</option>
-        </datalist>
+        <div class="suggest-anchor">
+          <input id="f-category" maxlength="30" data-i18n-ph="fCategoryPh" placeholder="选择或输入">
+          <div class="suggest" id="category-suggest" role="listbox" hidden></div>
+        </div>
       </div>
       <div class="form-row">
         <label data-i18n="fUrl">链接（可选）</label>
