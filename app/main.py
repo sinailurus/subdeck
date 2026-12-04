@@ -25,7 +25,7 @@ from .db import BG_DIR, LOGO_DIR, db, get_setting, init_db, set_setting
 from .ical import generate_ics
 from . import mailer
 
-APP_VERSION = "1.7.1-beta.3"
+APP_VERSION = "1.7.1-beta.4"
 if getattr(sys, "frozen", False):
     # PyInstaller 打包（Windows exe，v1.6.0）：静态资源解包在 sys._MEIPASS/static
     STATIC_DIR = os.path.join(sys._MEIPASS, "static")
@@ -281,7 +281,7 @@ def _load_custom_categories(conn: sqlite3.Connection) -> list[str]:
 
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 # 内置预设背景：与 static/bg/*.jpg 一一对应（新增预设 = 加图 + 白名单加一行）
-ALLOWED_BG_PRESETS = {"aurora", "candy", "sunset"}
+ALLOWED_BG_PRESETS = {"aurora", "candy", "sunset", "pine", "deepsea"}
 
 
 def _valid_bg_image(value: str) -> bool:
