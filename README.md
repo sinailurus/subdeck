@@ -1,5 +1,6 @@
 # SubDeck · 订阅管理
 
+Track subscriptions, renewal dates and spending. Cost splitting, statistics, self-hosted.
 中文 ｜ [English](README.en.md)
 
 一个自部署的订阅管理工具：记录你的各种会员 / 订阅 / 定期账单，自动滚动扣费日，到期提醒，多币种实时汇率折算，按周 / 月 / 年统计花费。
