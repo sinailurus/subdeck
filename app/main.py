@@ -13,6 +13,7 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 import zipfile
 
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
@@ -25,7 +26,7 @@ from .db import BG_DIR, LOGO_DIR, db, get_setting, init_db, set_setting
 from .ical import generate_ics
 from . import mailer
 
-APP_VERSION = "1.7.1-beta.6"
+APP_VERSION = "1.7.1-beta.7"
 if getattr(sys, "frozen", False):
     # PyInstaller 打包（Windows exe，v1.6.0）：静态资源解包在 sys._MEIPASS/static
     STATIC_DIR = os.path.join(sys._MEIPASS, "static")
@@ -826,7 +827,7 @@ def purge_loop():
         try:
             purge_deleted()
         except Exception:
-            pass
+            traceback.print_exc()  # 后台清理失败要留痕进 docker logs，不许静默
 
 
 # ---------------------------------------------------------------- 回收记录（v1.6.20 回血口径）

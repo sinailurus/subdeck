@@ -420,8 +420,6 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 .due-soon { background: color-mix(in srgb, var(--danger) 13%, transparent); color: var(--danger); }
 .pay-tag { font-size: 12.5px; white-space: nowrap; }
 .pay-tag::before { content: "●"; margin-right: 5px; font-size: 9px; vertical-align: 1.5px; }
-.pay-auto { color: var(--ok); }
-.pay-manual { color: var(--warn); }
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
 .row-actions .icon-btn { width: 30px; height: 30px; border-radius: 8px; }
 
@@ -551,7 +549,6 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 /* ---------- 设置页 ---------- */
 /* v1.6.2 修复：面板限宽 640 但未居中，平板/手机宽视口（如切电脑 UA 后 ~980px）下贴左、右侧大片空白。margin-inline:auto 全断点统一居中 */
 .settings .panel { max-width: 640px; margin-inline: auto; }
-.settings-panel-gap { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
 #view-settings .panel { max-width: 640px; margin-inline: auto; }
 #view-settings .btn { max-width: 220px; }
 .settings-panels .panel > .btn { margin-top: 14px; }

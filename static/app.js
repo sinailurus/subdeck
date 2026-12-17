@@ -440,6 +440,11 @@ function toast(msg, ms = 2200) {
   toast._tm = setTimeout(() => el.classList.add("hidden"), ms);
 }
 
+// 统一错误提示：未授权静默（由登录流程接管），其余 toast 前缀+详情
+function toastErr(msgKey, err) {
+  if (err.message !== "unauthorized") toast(t(msgKey) + err.message);
+}
+
 // 撤销条（v1.7.1-beta.3）：删除后 6 秒内可一键恢复；重复删除以最后一条为准
 function showUndoBar(name, subId) {
   const bar = $("#undo-bar");
@@ -1446,7 +1451,7 @@ $("#rebate-list").addEventListener("click", async (e) => {
     await api(`/api/subscriptions/${subId}/rebates/${btn.dataset.rebateDel}`, { method: "DELETE" });
     toast(t("rebateDeleted"));
     renderRebates(subId);
-  } catch (err) { if (err.message !== "unauthorized") toast(t("rebateDelFail") + err.message); }
+  } catch (err) { toastErr("rebateDelFail", err); }
 });
 
 $("#btn-add-rebate").addEventListener("click", async () => {
@@ -1461,7 +1466,7 @@ $("#btn-add-rebate").addEventListener("click", async () => {
     toast(t("rebateSaved"));
     rebateCurOpen = true;   // 记完展开，新记录即时可见
     renderRebates(subId);
-  } catch (err) { if (err.message !== "unauthorized") toast(t("rebateSaveFail") + err.message); }
+  } catch (err) { toastErr("rebateSaveFail", err); }
 });
 $("#modal-mask").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) $("#modal-mask").classList.add("hidden");
@@ -1517,7 +1522,7 @@ $("#sub-form").addEventListener("submit", async (e) => {
     $("#modal-mask").classList.add("hidden");
     toast(t("saved"));
     await refreshData(); renderAll();
-  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
+  } catch (err) { toastErr("subSaveFail", err); }
 });
 
 $("#btn-delete").addEventListener("click", async () => {
@@ -1683,7 +1688,7 @@ $("#login-bg-file").addEventListener("change", async () => {
     state.settings.login_bg = r.login_bg;   // 上传接口已写入设置，前端只同步状态
     applyAppearance(); renderLoginControls();
     toast(t("loginBgSaved"));
-  } catch (err) { if (err.message !== "unauthorized") toast(t("loginUploadFail") + err.message); }
+  } catch (err) { toastErr("loginUploadFail", err); }
   $("#login-bg-file").value = "";
 });
 $("#btn-login-bg-clear").addEventListener("click", async () => {
@@ -1692,7 +1697,7 @@ $("#btn-login-bg-clear").addEventListener("click", async () => {
     state.settings.login_bg = "";
     applyAppearance(); renderLoginControls();
     toast(t("loginBgRemoved"));
-  } catch (err) { if (err.message !== "unauthorized") toast(t("rebateDelFail") + err.message); }
+  } catch (err) { toastErr("rebateDelFail", err); }
 });
 
 /* 登录页标题 / 欢迎语保存 */
@@ -1704,7 +1709,7 @@ $("#btn-save-login").addEventListener("click", async () => {
     }});
     applyAppearance(); renderLoginControls();
     toast(t("loginSaved"));
-  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
+  } catch (err) { toastErr("subSaveFail", err); }
 });
 
 /* 登录页图标上传 / 删除（回落：品牌图标 → 标题首字母） */
@@ -1717,7 +1722,7 @@ $("#login-icon-file").addEventListener("change", async () => {
     state.settings.login_icon = r.login_icon;
     applyAppearance(); renderLoginControls();
     toast(t("loginIconSaved"));
-  } catch (err) { if (err.message !== "unauthorized") toast(t("loginUploadFail") + err.message); }
+  } catch (err) { toastErr("loginUploadFail", err); }
   $("#login-icon-file").value = "";
 });
 $("#btn-login-icon-clear").addEventListener("click", async () => {
@@ -1726,7 +1731,7 @@ $("#btn-login-icon-clear").addEventListener("click", async () => {
     state.settings.login_icon = "";
     applyAppearance(); renderLoginControls();
     toast(t("loginIconRemoved"));
-  } catch (err) { if (err.message !== "unauthorized") toast(t("rebateDelFail") + err.message); }
+  } catch (err) { toastErr("rebateDelFail", err); }
 });
 
 /* ---------------- 分类管理（v1.5.0） ---------------- */
@@ -1751,7 +1756,7 @@ async function saveCustomCats(cats, msg) {
     state.settings = await api("/api/settings", { method: "PUT", body: { custom_categories: cats } });
     renderCatChips(); renderCategoryOptions();
     if (msg) toast(msg);
-  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
+  } catch (err) { toastErr("subSaveFail", err); }
 }
 
 async function addCustomCat() {
@@ -1833,7 +1838,7 @@ async function saveAppearance(patch, msg) {
     if ("theme_color" in patch) renderThemeSwatches();
     if ("bg_image" in patch || "skin" in patch) renderAppearanceControls();   // v1.6.19 修复：切预设背景后立即刷新选中外环；1.7.0 起皮肤变更也刷新（联动实色提示）
     if (msg) toast(msg);
-  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
+  } catch (err) { toastErr("subSaveFail", err); }
 }
 
 $("#theme-swatches").addEventListener("click", (e) => {
@@ -1874,7 +1879,7 @@ $("#bg-presets").addEventListener("click", (e) => {
       state.settings.bg_image = "";
       applyAppearance(); renderAppearanceControls();
       toast(t("bgCleared"));
-    }).catch((err) => { if (err.message !== "unauthorized") toast(t("opFailPrefix") + err.message); });
+    }).catch((err) => { toastErr("opFailPrefix", err); });
   }
 });
 $("#btn-bg-clear").addEventListener("click", async () => {
@@ -1883,7 +1888,7 @@ $("#btn-bg-clear").addEventListener("click", async () => {
     state.settings.bg_image = "";
     applyAppearance(); renderAppearanceControls();
     toast(t("bgCleared"));
-  } catch (err) { if (err.message !== "unauthorized") toast(t("opFailPrefix") + err.message); }
+  } catch (err) { toastErr("opFailPrefix", err); }
 });
 $("#btn-icon-clear").addEventListener("click", async () => {
   try {
@@ -1891,7 +1896,7 @@ $("#btn-icon-clear").addEventListener("click", async () => {
     state.settings.brand_icon = "";
     applyAppearance();
     toast(t("iconCleared"));
-  } catch (err) { if (err.message !== "unauthorized") toast(t("opFailPrefix") + err.message); }
+  } catch (err) { toastErr("opFailPrefix", err); }
 });
 
 /* 大图自动压缩：长边 ≤1920、JPEG 0.85，手机拍的照片也能直接传 */
@@ -1928,7 +1933,7 @@ $("#set-bg-file").addEventListener("change", async (e) => {
     state.settings.bg_image = r.bg_image;
     applyAppearance(); renderAppearanceControls();
     toast(t("bgUploaded"));
-  } catch (err) { if (err.message !== "unauthorized") toast(t("uploadFail") + err.message); }
+  } catch (err) { toastErr("uploadFail", err); }
 });
 $("#set-icon-file").addEventListener("change", async (e) => {
   const file = e.target.files[0];
@@ -1943,7 +1948,7 @@ $("#set-icon-file").addEventListener("change", async (e) => {
     state.settings.brand_icon = r.brand_icon;
     applyAppearance();
     toast(t("iconUploaded"));
-  } catch (err) { if (err.message !== "unauthorized") toast(t("uploadFail") + err.message); }
+  } catch (err) { toastErr("uploadFail", err); }
 });
 
 $("#btn-save-settings").addEventListener("click", async () => {
@@ -1958,7 +1963,7 @@ $("#btn-save-settings").addEventListener("click", async () => {
       toast(t("baseCurrencySwitched", state.settings.base_currency));
     }
     await refreshData(); renderAll();
-  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
+  } catch (err) { toastErr("subSaveFail", err); }
 });
 
 /* ---------------- 邮箱提醒（v1.4.0） ---------------- */
@@ -1977,7 +1982,7 @@ $("#btn-save-notify").addEventListener("click", async () => {
     }});
     renderSettings();   // 回填服务端规范化后的值
     toast(state.settings.notify_enabled ? t("notifySavedOn") : t("notifySavedOff"));
-  } catch (err) { if (err.message !== "unauthorized") toast(t("subSaveFail") + err.message); }
+  } catch (err) { toastErr("subSaveFail", err); }
 });
 
 $("#btn-test-notify").addEventListener("click", async () => {
@@ -2040,7 +2045,7 @@ $("#btn-logout").addEventListener("click", async () => {
 
 /* ---------------- 启动 ---------------- */
 boot().catch((err) => {
-  if (err.message !== "unauthorized") toast(t("loadFailPrefix") + err.message);
+  toastErr("loadFailPrefix", err);
 });
 
 /* ---------- 数据备份：导出 / 导入 / 回滚（v1.6.11） ---------- */
