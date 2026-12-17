@@ -17,7 +17,7 @@ permissions:
   packages: read
 
 env:
-  IMAGE: docker.io/sinailurus/subdeck
+  IMAGE: sinailurus/subdeck
 
 jobs:
   package:
