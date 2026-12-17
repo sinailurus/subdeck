@@ -78,5 +78,11 @@ liable for missed or incorrect payments based on data in this tool.
 
 ## 7. 联系方式 / Contact
 
+投诉、举报与问题反馈：请发电子邮件至 sinailurus.feedback@collie.org.cn（无需注册账号）。
+For complaints, reports and feedback, please email sinailurus.feedback@collie.org.cn.
+
 源代码、许可证、隐私政策和问题反馈入口位于 GitHub 项目主页：
+<https://github.com/sinailurus/subdeck>
+
+Source code, license, privacy policy and issue tracker are available on GitHub:
 <https://github.com/sinailurus/subdeck>
