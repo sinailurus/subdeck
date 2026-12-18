@@ -60,7 +60,7 @@ const STR = {
     pwSourceFail: "读取失败",
     pwResetWarn: "重置开关（AUTH_PASSWORD_RESET）仍处于开启状态：重启后会再次清除面板内设置的密码。恢复登录后请先移除该环境变量并重启，再设置新密码。",
     pwNewLabel: "新密码（8 至 128 位）", pwNewPh: "输入新密码或点击生成",
-    pwShowOff: "明文 · 关", pwShowOn: "明文 · 开", pwCopy: "复制", pwCopied: "已复制",
+    pwShowOff: "明文 · 关", pwShowOn: "明文 · 开", pwCopy: "复制",
     pwGenerate: "生成随机密码", pwSave: "保存新密码",
     pwLenInvalid: "密码长度需在 8 到 128 位之间",
     pwConfirmTitle: "修改登录密码",
@@ -230,7 +230,7 @@ const STR = {
     pwSourceFail: "Failed to load",
     pwResetWarn: "The reset switch (AUTH_PASSWORD_RESET) is still enabled: it will clear the password set in this panel again on restart. After recovering access, remove that environment variable and restart before setting a new password.",
     pwNewLabel: "New password (8 to 128 characters)", pwNewPh: "Type a new password or click generate",
-    pwShowOff: "Plaintext · off", pwShowOn: "Plaintext · on", pwCopy: "Copy", pwCopied: "Copied",
+    pwShowOff: "Plaintext · off", pwShowOn: "Plaintext · on", pwCopy: "Copy",
     pwGenerate: "Generate random password", pwSave: "Save new password",
     pwLenInvalid: "Password must be 8 to 128 characters long",
     pwConfirmTitle: "Change login password",
@@ -578,7 +578,13 @@ $("#login-form").addEventListener("submit", async (e) => {
     await api("/api/login", { method: "POST", body: { password: ($("#login-password").value || "").trim() } });
     $("#login-password").value = "";
     await boot();
-  } catch { $("#login-error").classList.remove("hidden"); }
+  } catch (err) {
+    /* 429 锁定文案（服务端已双语）直接透出；其余回退本地化通用文案 */
+    const m = err && err.message || "";
+    $("#login-error").textContent = m.includes("次数过多") || m.toLowerCase().includes("too many")
+      ? m : t("loginFailStatic");
+    $("#login-error").classList.remove("hidden");
+  }
 });
 
 /* ---------------- 数据加载 ---------------- */
@@ -2180,7 +2186,8 @@ async function loadPasswordUI() {
   $("#pw-show").addEventListener("click", () => {
     const on = $("#pw-show").getAttribute("aria-pressed") !== "true";
     $("#pw-show").setAttribute("aria-pressed", String(on));
-    $("#pw-show").textContent = on ? t("pwShowOn") : t("pwShowOff");
+    $("#pw-show").classList.toggle("on", on);
+    $("#pw-show").title = on ? t("pwShowOn") : t("pwShowOff");
     $("#pw-new").type = on ? "text" : "password";
   });
   $("#pw-copy").addEventListener("click", async () => {
@@ -2188,8 +2195,6 @@ async function loadPasswordUI() {
     if (!pw) return;
     const ok = await copyToClipboard(pw);
     if (ok) {
-      $("#pw-copy-txt").textContent = t("pwCopied");
-      setTimeout(() => { $("#pw-copy-txt").textContent = t("pwCopy"); }, 1500);
       toast(t("pwCopyOk"));
     } else {
       toast(t("pwCopyFail"));

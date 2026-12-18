@@ -409,17 +409,21 @@
         <p class="muted small"><span data-i18n="pwSourceHint">当前密码来源：</span><strong id="pw-source"></strong></p>
         <p id="pw-reset-warn" class="muted small hidden" data-i18n="pwResetWarn">重置开关（AUTH_PASSWORD_RESET）仍处于开启状态：重启后会再次清除面板内设置的密码。恢复登录后请先移除该环境变量并重启，再设置新密码。</p>
         <div class="form-row">
-          <label for="pw-new" data-i18n="pwNewLabel">新密码（8 至 128 位）</label>
+          <div class="pw-label-row">
+            <label for="pw-new" data-i18n="pwNewLabel">新密码（8 至 128 位）</label>
+            <div class="icon-btns">
+              <button id="pw-show" class="ic" type="button" aria-pressed="false" title="明文 · 关" data-i18n-title="pwShowOff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button id="pw-copy" class="ic" type="button" title="复制" data-i18n-title="pwCopy"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1.5"/><path d="M9.5 4.5V3A1.5 1.5 0 0 0 8 1.5H3A1.5 1.5 0 0 0 1.5 3v5A1.5 1.5 0 0 0 3 9.5h1.5"/></svg></button>
+            </div>
+          </div>
           <div class="pw-box">
             <input type="password" id="pw-new" maxlength="128" autocomplete="new-password" data-i18n-ph="pwNewPh" placeholder="输入新密码或点击生成">
-            <button id="pw-copy" class="btn small ghost" type="button"><span id="pw-copy-txt" data-i18n="pwCopy">复制</span></button>
-            <button id="pw-show" class="btn small ghost" type="button" aria-pressed="false" data-i18n="pwShowOff">明文 · 关</button>
           </div>
           <p id="pw-strength" class="muted small" hidden></p>
         </div>
-        <div class="form-row">
-          <button id="pw-generate" class="btn small ghost" type="button" data-i18n="pwGenerate">生成随机密码</button>
-          <button id="pw-save" class="btn small primary" type="button" data-i18n="pwSave">保存新密码</button>
+        <div class="pw-ops">
+          <button id="pw-generate" class="btn ghost" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></svg><span data-i18n="pwGenerate">生成随机密码</span></button>
+          <button id="pw-save" class="btn primary" type="button" data-i18n="pwSave">保存新密码</button>
         </div>
         <p class="muted small"><span data-i18n="pwHelpNote">保存后所有已登录设备（包括当前设备）将退出登录，请使用新密码重新登录。生成的随机密码只显示一次，请妥善保存。</span>
         <a href="/help/password-reset" target="_blank" rel="noopener" class="pw-doc-link" data-i18n="pwHelpLink">忘记密码怎么办？</a></p>

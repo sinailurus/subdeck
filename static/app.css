@@ -1055,9 +1055,32 @@ body[data-skin="glassplus"] .seg-btn.active { background: color-mix(in srgb, var
   background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
-/* 登录密码面板（v1.7.2） */
-.pw-box { display: flex; gap: 8px; align-items: stretch; }
-.pw-box input { flex: 1; min-width: 0; }
+/* 登录密码面板（v1.7.2）：C 案图标精简布局（2026-12-18 打样拍板） */
+.pw-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.icon-btns { display: flex; gap: 6px; }
+.ic {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--card); color: var(--muted);
+  cursor: pointer; flex: none;
+}
+.ic svg { width: 15px; height: 15px; }
+.ic:hover { color: var(--text); border-color: color-mix(in srgb, var(--text) 35%, var(--line)); }
+.ic.on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+}
+.pw-box {
+  display: flex; align-items: center;
+  padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--card);
+  transition: border-color .12s;
+}
+.pw-box:focus-within { border-color: var(--accent); }
+.pw-box input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: var(--text); padding: 10px 0; font-size: 14px; }
+.pw-ops { display: flex; gap: 8px; margin-top: 12px; }
+.pw-ops .btn { flex: 1; }
 .pw-doc-link { color: var(--accent); margin-left: 4px; }
 .login-forgot { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--muted); }
 .login-forgot:hover { color: var(--text); }
