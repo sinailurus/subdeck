@@ -18,6 +18,10 @@ on:
         description: 为 beta 标签强制发布 Release（仅指定测试版需要时开启）
         type: boolean
         default: false
+      image_tag:
+        description: 额外镜像 tag（如修复包需覆盖重建 1.7.1 时填该版本号；留空只推 latest）
+        required: false
+        default: ""
 
 env:
   IMAGE_NAME: ${{ github.repository }}
@@ -98,6 +102,9 @@ jobs:
           curl -sf http://127.0.0.1:8018/api/health >/dev/null
           SUBDECK_BASE=http://127.0.0.1:8018 python tests/rebate_e2e.py
 
+      - name: 登录密码面板 e2e（独立服务自管理，端口 8033）
+        run: python tests/password_e2e.py
+
       - name: 上传失败现场（服务日志）
         if: failure()
         uses: actions/upload-artifact@v4
@@ -137,6 +144,7 @@ jobs:
           images: ${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ inputs.image_tag }},enable=${{ inputs.image_tag != '' }}
             type=semver,pattern={{version}}
 
       - name: Build and push

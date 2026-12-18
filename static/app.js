@@ -20,7 +20,9 @@ const STR = {
     loginFail: "密码错误，请重试", logoutOk: "已退出登录",
     loginPrompt: "请输入访问密码", loginPh: "密码", loginBtn: "进入", loginFailStatic: "密码错误，请重试",
     loginErrorFail: "登录失败，请重试",
-    noAuthNote: "当前未启用密码保护（.env 中 AUTH_PASSWORD 为空）。若会暴露到公网，建议设置密码。",
+    noAuthNote: "当前未设置登录密码。建议在上方「登录密码」面板设置，保护订阅数据。",
+    noPwBanner: "未设置登录密码：任何能访问本页的人都可以查看和修改数据，建议立即设置。",
+    noPwGo: "去设置",
     helpLoading: "加载中…", helpLoadFail: "教程加载失败，请检查服务是否正常后重试：",
     notSynced: "未同步", docTitleSuffix: "订阅管理",
     saveFirstRebate: "请先保存订阅，再管理回收记录", rebateDeleted: "已删除",
@@ -52,6 +54,26 @@ const STR = {
     navAppearance: "外观", navLogin: "登录页", navCategories: "分类管理", navBasic: "基本设置",
     navManualRates: "手动汇率", navMail: "邮箱提醒", navRates: "汇率数据", navIcs: "日历订阅",
     navBackup: "数据备份", navAccount: "账号", navAbout: "关于",
+    navPassword: "登录密码",
+    pwSourceHint: "当前密码来源：", pwSourceCustom: "设置面板（本机数据目录）",
+    pwSourceEnv: "环境变量 / 配置文件初始值", pwSourceNone: "未启用（仅限本机自用）",
+    pwSourceFail: "读取失败",
+    pwResetWarn: "重置开关（AUTH_PASSWORD_RESET）仍处于开启状态：重启后会再次清除面板内设置的密码。恢复登录后请先移除该环境变量并重启，再设置新密码。",
+    pwNewLabel: "新密码（8 至 128 位）", pwNewPh: "输入新密码或点击生成",
+    pwShowOff: "明文 · 关", pwShowOn: "明文 · 开", pwCopy: "复制", pwCopied: "已复制",
+    pwGenerate: "生成随机密码", pwSave: "保存新密码",
+    pwLenInvalid: "密码长度需在 8 到 128 位之间",
+    pwConfirmTitle: "修改登录密码",
+    pwConfirmBody: "保存后所有已登录设备（包括当前设备）将退出登录，需使用新密码重新登录。确定修改？",
+    pwSaved: "登录密码已更新，请使用新密码重新登录。",
+    pwSaveFail: "保存失败：",
+    pwCopyOk: "密码已复制到剪贴板，请立即粘贴保存。生成的随机密码只会显示一次，保存后无法查看。",
+    pwCopyFail: "复制失败：当前浏览器未授权剪贴板写入。请先打开「明文」开关，手动全选密码复制。",
+    pwHelpLink: "忘记密码怎么办？",
+    pwHelpNote: "保存后所有已登录设备（包括当前设备）将退出登录，请使用新密码重新登录。生成的随机密码只显示一次，请妥善保存。",
+    loginForgot: "忘记密码？",
+    pwStrengthPrefix: "强度：", pwStrengthStrong: "强", pwStrengthMid: "中",
+    pwStrengthWeak: "弱：建议 12 位以上，混合大小写、数字与符号",
     lblBase: "基准币种（统计折算用）", lblRemindDays: "提前提醒天数（待付款区）", lblLang: "界面语言 / Language",
     btnSaveSettings: "保存设置", lblThemeColor: "主题色", phCustomColor: "自定义 #RRGGBB",
     btnResetDefault: "恢复默认", lblSkin: "界面风格", skinSolid: "实色", skinGlass: "点缀玻璃", skinGlassPlus: "重度玻璃 · 实验",
@@ -168,7 +190,9 @@ const STR = {
     loginFail: "Wrong password, please try again", logoutOk: "Logged out",
     loginPrompt: "Enter your access password", loginPh: "Password", loginBtn: "Enter", loginFailStatic: "Wrong password, please try again",
     loginErrorFail: "Login failed, please try again",
-    noAuthNote: "Password protection is currently disabled (AUTH_PASSWORD is empty). If this instance is exposed to the public internet, consider setting a password.",
+    noAuthNote: "Password protection is currently disabled. Set one in the panel above to protect your data.",
+    noPwBanner: "No login password set: anyone who can open this page can view and change your data. Set one now.",
+    noPwGo: "Set password",
     helpLoading: "Loading…", helpLoadFail: "Failed to load the guide. Check that the service is reachable and retry: ",
     notSynced: "Not synced", docTitleSuffix: "Subscriptions",
     saveFirstRebate: "Save the subscription before managing rebates", rebateDeleted: "Deleted",
@@ -200,6 +224,26 @@ const STR = {
     navAppearance: "Appearance", navLogin: "Login page", navCategories: "Categories", navBasic: "General",
     navManualRates: "Manual rates", navMail: "Email reminders", navRates: "Rate data", navIcs: "Calendar feed",
     navBackup: "Backup", navAccount: "Account", navAbout: "About",
+    navPassword: "Login password",
+    pwSourceHint: "Current password source: ", pwSourceCustom: "Settings panel (local data folder)",
+    pwSourceEnv: "Environment variable / config initial value", pwSourceNone: "Disabled (local use only)",
+    pwSourceFail: "Failed to load",
+    pwResetWarn: "The reset switch (AUTH_PASSWORD_RESET) is still enabled: it will clear the password set in this panel again on restart. After recovering access, remove that environment variable and restart before setting a new password.",
+    pwNewLabel: "New password (8 to 128 characters)", pwNewPh: "Type a new password or click generate",
+    pwShowOff: "Plaintext · off", pwShowOn: "Plaintext · on", pwCopy: "Copy", pwCopied: "Copied",
+    pwGenerate: "Generate random password", pwSave: "Save new password",
+    pwLenInvalid: "Password must be 8 to 128 characters long",
+    pwConfirmTitle: "Change login password",
+    pwConfirmBody: "After saving, all signed-in devices (including this one) will be signed out and must sign in with the new password. Continue?",
+    pwSaved: "Login password updated. Please sign in with the new password.",
+    pwSaveFail: "Save failed: ",
+    pwCopyOk: "Password copied to clipboard. Save it now; generated passwords are shown only once.",
+    pwCopyFail: "Copy failed: clipboard write is not permitted in this browser. Turn on \"Plaintext\" and copy the password manually.",
+    pwHelpLink: "Forgot your password?",
+    pwHelpNote: "After saving, all signed-in devices (including this one) will be signed out and must sign in with the new password. Generated passwords are shown only once; store them safely.",
+    loginForgot: "Forgot password?",
+    pwStrengthPrefix: "Strength: ", pwStrengthStrong: "Strong", pwStrengthMid: "Fair",
+    pwStrengthWeak: "Weak: use 12+ characters mixing letter cases, digits and symbols",
     lblBase: "Base currency (for conversion)", lblRemindDays: "Remind days ahead (due-soon list)", lblLang: "Language / 界面语言",
     btnSaveSettings: "Save settings", lblThemeColor: "Theme color", phCustomColor: "Custom #RRGGBB",
     btnResetDefault: "Reset to default", lblSkin: "Interface style", skinSolid: "Solid", skinGlass: "Glass accents", skinGlassPlus: "Deep glass · experimental",
@@ -512,6 +556,8 @@ async function boot() {
   $("#btn-logout").classList.toggle("hidden", !state.me.auth_required);
   $("#auth-note").textContent = state.me.auth_required
     ? "" : t("noAuthNote");
+  // 未设密码警示条：每次打开都显示，直到用户设置密码（绿联安全反馈问题 1）
+  $("#no-pw-banner").classList.toggle("hidden", !!state.me.auth_required);
   await loadAll();
   renderAll();
 }
@@ -520,6 +566,11 @@ function showLogin() {
   $("#app-view").classList.add("hidden");
   $("#login-view").classList.remove("hidden");
 }
+
+$("#no-pw-goto").addEventListener("click", () => {
+  switchView("settings");
+  document.getElementById("sett-password")?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 $("#login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -1571,8 +1622,8 @@ function renderSettings() {
   renderAppearanceControls();
   renderLoginControls();
   renderCatChips();
-  renderCategoryOptions();
   renderCustomRates();   // 手动汇率面板（v1.6.1）
+  loadPasswordUI();      // 登录密码面板（v1.7.2）
 }
 
 /* ---------------- 手动汇率面板（v1.6.1） ---------------- */
@@ -1747,15 +1798,11 @@ function renderCatChips() {
     ).join("");
 }
 
-function renderCategoryOptions() {
-  renderCategorySuggest();
-}
-
 async function saveCustomCats(cats, msg) {
   try {
     state.settings = await api("/api/settings", { method: "PUT", body: { custom_categories: cats } });
-    renderCatChips(); renderCategoryOptions();
-    if (msg) toast(msg);
+  renderCatChips();
+  if (msg) toast(msg);
   } catch (err) { toastErr("subSaveFail", err); }
 }
 
@@ -2042,6 +2089,122 @@ $("#btn-logout").addEventListener("click", async () => {
   toast(t("logoutOk"));
   showLogin();
 });
+
+/* ---------------- 登录密码面板（v1.7.2，移植自 Specus 密码模块） ---------------- */
+async function loadPasswordUI() {
+  try {
+    const d = await api("/api/auth-password");
+    const src = { custom: t("pwSourceCustom"), env: t("pwSourceEnv"), none: t("pwSourceNone") };
+    $("#pw-source").textContent = src[d.source] || d.source;
+    $("#pw-reset-warn").classList.toggle("hidden", !d.reset_pending);
+  } catch (e) {
+    $("#pw-source").textContent = t("pwSourceFail");
+  }
+}
+
+(function () {
+  function pwStrengthLabel(pw) {
+    /* 非阻断式强度提示：只给建议，不强拦 */
+    const classes = /[a-z]/.test(pw) + /[A-Z]/.test(pw) + /\d/.test(pw) + /[^a-zA-Z0-9]/.test(pw);
+    if (pw.length >= 12 && classes >= 3) return [t("pwStrengthStrong"), "var(--ok)"];
+    if (pw.length >= 8 && classes >= 2) return [t("pwStrengthMid"), "var(--warn, #c8a24a)"];
+    return [t("pwStrengthWeak"), "var(--danger)"];
+  }
+
+  function generatePassword() {
+    /* 系统密码学随机源；四类字符各至少一个，避开外观歧义字符 */
+    const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ", lower = "abcdefghijkmnpqrstuvwxyz";
+    const digits = "23456789", symbols = "!@#$%^&*-_=+";
+    const all = upper + lower + digits + symbols;
+    const buf = new Uint32Array(48);
+    crypto.getRandomValues(buf);
+    let idx = 0;
+    const pick = set => set[buf[idx++ % buf.length] % set.length];
+    const chars = [pick(upper), pick(lower), pick(digits), pick(symbols)];
+    for (let i = 4; i < 20; i++) chars.push(pick(all));
+    /* Fisher-Yates 打乱（同一随机源），避免类字符位置固定 */
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = buf[idx++ % buf.length] % (i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    return chars.join("");
+  }
+
+  async function copyToClipboard(text) {
+    /* 剪贴板三级策略：安全上下文用 Clipboard API；非安全上下文（局域网 http 直连）
+       降级 execCommand + 移出视口的 textarea（iOS 需 setSelectionRange）；均失败返回 false。 */
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 降级 */ }
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      ta.style.top = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function savePassword() {
+    const pw = $("#pw-new").value;
+    if (!pw || pw.length < 8 || pw.length > 128) { toast(t("pwLenInvalid")); return; }
+    openConfirm(t("pwConfirmBody"), async () => {
+      try {
+        await api("/api/auth-password", { method: "PUT", body: { password: pw } });
+        /* 与退出登录同口径：改密后当前设备也回登录页，当场用新密码验证 */
+        await api("/api/logout", { method: "POST" });
+        showLogin();
+        $("#login-password").value = "";
+        toast(t("pwSaved"));
+      } catch (e) {
+        const msg = $("#pw-msg");
+        msg.textContent = t("pwSaveFail") + (e.message || "");
+        msg.classList.remove("hidden");
+      }
+    }, t("pwConfirmTitle"));
+  }
+
+  $("#pw-generate").addEventListener("click", () => {
+    $("#pw-new").value = generatePassword();
+    $("#pw-new").dispatchEvent(new Event("input"));
+  });
+  $("#pw-show").addEventListener("click", () => {
+    const on = $("#pw-show").getAttribute("aria-pressed") !== "true";
+    $("#pw-show").setAttribute("aria-pressed", String(on));
+    $("#pw-show").textContent = on ? t("pwShowOn") : t("pwShowOff");
+    $("#pw-new").type = on ? "text" : "password";
+  });
+  $("#pw-copy").addEventListener("click", async () => {
+    const pw = $("#pw-new").value;
+    if (!pw) return;
+    const ok = await copyToClipboard(pw);
+    if (ok) {
+      $("#pw-copy-txt").textContent = t("pwCopied");
+      setTimeout(() => { $("#pw-copy-txt").textContent = t("pwCopy"); }, 1500);
+      toast(t("pwCopyOk"));
+    } else {
+      toast(t("pwCopyFail"));
+    }
+  });
+  $("#pw-new").addEventListener("input", () => {
+    const st = $("#pw-strength"), pw = $("#pw-new").value;
+    if (!pw) { st.hidden = true; return; }
+    const [label, color] = pwStrengthLabel(pw);
+    st.textContent = t("pwStrengthPrefix") + label;
+    st.style.color = color;
+    st.hidden = false;
+  });
+  $("#pw-save").addEventListener("click", savePassword);
+})();
 
 /* ---------------- 启动 ---------------- */
 boot().catch((err) => {

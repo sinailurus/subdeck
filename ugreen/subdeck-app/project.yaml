@@ -28,17 +28,6 @@ privacy_policy_link:
 technical_support_link:
   - https://github.com/sinailurus/subdeck/issues
 parameters:
-  - key: AUTH_PASSWORD
-    type: password
-    required: true
-    changeable: true
-    i18n:
-      en-US:
-        name: Web Login Password
-        description: Password for signing in to the SubDeck web UI. Required to enable password protection. Use at least 8 characters and avoid weak passwords.
-      zh-CN:
-        name: 网页登录密码
-        description: SubDeck 网页界面的登录密码，用于保护订阅数据。请使用 8 位以上字符，避免弱密码。
   - key: DATA_PATH
     type: path
     multi: false

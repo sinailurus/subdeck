@@ -16,4 +16,6 @@ services:
       TZ: ${TZ}
       RUN_AS_ROOT: "1"                                   # 入口脚本跳过降权直接以 root 运行（UGOS Pro 数据文件夹策略所致，详见 docker-entrypoint.sh）
       DATA_DIR: /data
-      AUTH_PASSWORD: ${AUTH_PASSWORD}                    # 安装向导「网页登录密码」配置项，对应 project.yaml parameters
+    # 登录密码不再经安装参数传递（绿联二轮安全反馈问题 1：安装参数会明文渲染进
+    # compose 与 parameter.json）。首次打开应用时页面会常驻提示设置密码，
+    # 在「设置 → 登录密码」面板内设置，密码以加盐哈希存储在数据目录，明文不落盘。

@@ -26,6 +26,7 @@
     <input type="password" id="login-password" data-i18n-ph="loginPh" placeholder="密码" autocomplete="current-password" required>
     <button type="submit" class="btn primary" data-i18n="loginBtn">进入</button>
     <p id="login-error" class="login-error hidden" data-i18n="loginFailStatic">密码错误，请重试</p>
+    <a id="login-forgot" class="login-forgot" href="/help/password-reset" target="_blank" rel="noopener" data-i18n="loginForgot">忘记密码？</a>
   </form>
 </div>
 
@@ -47,6 +48,11 @@
       </button>
     </div>
   </header>
+
+  <div id="no-pw-banner" class="no-pw-banner hidden">
+    <span data-i18n="noPwBanner">未设置登录密码：任何能访问本页的人都可以查看和修改数据，建议立即设置。</span>
+    <button id="no-pw-goto" class="btn small" data-i18n="noPwGo">去设置</button>
+  </div>
 
   <main class="content">
     <!-- 概览 -->
@@ -162,6 +168,7 @@
         <a href="#sett-rates" data-i18n="navRates">汇率数据</a>
         <a href="#sett-calendar" data-i18n="navIcs">日历订阅</a>
         <a href="#sett-backup" data-i18n="navBackup">数据备份</a>
+        <a href="#sett-password" data-i18n="navPassword">登录密码</a>
         <a href="#sett-account" data-i18n="navAccount">账号</a>
         <a href="#sett-about" data-i18n="navAbout">关于</a>
       </nav>
@@ -396,6 +403,27 @@
         </div>
         <input type="file" id="import-file" accept=".zip,application/zip" class="hidden">
         <p id="backup-note" class="muted small" style="margin-top:8px;"></p>
+      </div>
+      <div class="panel" id="sett-password">
+        <h2 data-i18n="navPassword">登录密码</h2>
+        <p class="muted small"><span data-i18n="pwSourceHint">当前密码来源：</span><strong id="pw-source"></strong></p>
+        <p id="pw-reset-warn" class="muted small hidden" data-i18n="pwResetWarn">重置开关（AUTH_PASSWORD_RESET）仍处于开启状态：重启后会再次清除面板内设置的密码。恢复登录后请先移除该环境变量并重启，再设置新密码。</p>
+        <div class="form-row">
+          <label for="pw-new" data-i18n="pwNewLabel">新密码（8 至 128 位）</label>
+          <div class="pw-box">
+            <input type="password" id="pw-new" maxlength="128" autocomplete="new-password" data-i18n-ph="pwNewPh" placeholder="输入新密码或点击生成">
+            <button id="pw-copy" class="btn small ghost" type="button"><span id="pw-copy-txt" data-i18n="pwCopy">复制</span></button>
+            <button id="pw-show" class="btn small ghost" type="button" aria-pressed="false" data-i18n="pwShowOff">明文 · 关</button>
+          </div>
+          <p id="pw-strength" class="muted small" hidden></p>
+        </div>
+        <div class="form-row">
+          <button id="pw-generate" class="btn small ghost" type="button" data-i18n="pwGenerate">生成随机密码</button>
+          <button id="pw-save" class="btn small primary" type="button" data-i18n="pwSave">保存新密码</button>
+        </div>
+        <p class="muted small"><span data-i18n="pwHelpNote">保存后所有已登录设备（包括当前设备）将退出登录，请使用新密码重新登录。生成的随机密码只显示一次，请妥善保存。</span>
+        <a href="/help/password-reset" target="_blank" rel="noopener" class="pw-doc-link" data-i18n="pwHelpLink">忘记密码怎么办？</a></p>
+        <p id="pw-msg" class="muted small hidden"></p>
       </div>
       <div class="panel" id="sett-account">
         <h2 data-i18n="navAccount">账号</h2>

@@ -50,6 +50,7 @@ PALETTE = ["#ef5350", "#ab63f6", "#5c9dff", "#26a69a", "#66bb6a",
 # v1.7.0 错误文案双语：按请求 Accept-Language 返回英文/中文（前端 api() 已带该头）
 _DETAIL_EN = {
     "密码错误次数过多，已锁定 15 分钟": "Too many wrong attempts. Locked for 15 minutes",
+    "密码长度需在 8 到 128 位之间": "Password must be 8 to 128 characters long",
     "密码错误": "Wrong password",
     "不支持的币种": "Unsupported currency",
     "提醒天数需在 0-90 之间": "Reminder days must be 0-90",
@@ -189,11 +190,50 @@ LOGIN_MAX_FAILS = 5
 LOGIN_LOCK_SECONDS = 900
 
 
+def _trusted_proxies() -> list:
+    """TRUSTED_PROXIES 环境变量：逗号分隔的 IP/CIDR 白名单（如 "172.17.0.0/16,10.0.0.5"）。
+    只有 socket 对端命中白名单（流量确实经过我方控制的可信反代/CDN）时，
+    才允许从转发头读取客户端 IP；默认不配置 = 一律取 socket 对端，
+    攻击者伪造 cf-connecting-ip / X-Forwarded-For 均无效（绿联二轮安全反馈问题 2）。"""
+    raw = os.environ.get("TRUSTED_PROXIES", "").strip()
+    if not raw:
+        return []
+    import ipaddress as _ip
+    nets = []
+    for part in raw.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        try:
+            nets.append(_ip.ip_network(part, strict=False))
+        except ValueError:
+            pass
+    return nets
+
+
 def _client_ip(request: Request) -> str:
-    """真实客户端 IP：CF 隧道场景取 CF-Connecting-IP（由 CDN 覆盖写入，不可伪造）；
-    直连场景取 socket 对端地址。刻意不信任可任意伪造的 X-Forwarded-For。"""
-    return request.headers.get("cf-connecting-ip") or (
-        request.client.host if request.client else "unknown")
+    """防爆破限流用的客户端标识。默认取 socket 对端地址（内核给出，不可伪造）；
+    仅当对端在 TRUSTED_PROXIES 白名单内（可信反代/CDN）才取 cf-connecting-ip，
+    且该头由可信代理覆盖写入，白名单外伪造无效。"""
+    peer = request.client.host if request.client else "unknown"
+    for net in _trusted_proxies():
+        try:
+            if net.version == 4 and ":" in peer:
+                continue
+            if net.version == 6 and ":" not in peer:
+                continue
+            if _ip_address(peer) in net:
+                fwd = request.headers.get("cf-connecting-ip", "").strip()
+                if fwd:
+                    return fwd
+        except ValueError:
+            continue
+    return peer
+
+
+def _ip_address(s: str):
+    import ipaddress as _ip
+    return _ip.ip_address(s)
 
 
 @app.post("/api/login")
@@ -223,6 +263,35 @@ def login(request: Request, body: dict):
 def logout():
     resp = JSONResponse({"ok": True})
     resp.delete_cookie(auth.COOKIE_NAME)
+    return resp
+
+
+@app.get("/api/auth-password")
+def auth_password_get(request: Request):
+    """登录密码状态（设置页「登录密码」面板用）。"""
+    require_auth(request)
+    return {
+        "enabled": auth.auth_enabled(),
+        "source": auth.password_source(),
+        "reset_pending": auth._reset_flag(),
+    }
+
+
+@app.put("/api/auth-password")
+def auth_password_put(request: Request, body: dict):
+    """面板内修改登录密码：加盐哈希落库并递增会话纪元。
+
+    纪元 +1 后所有旧令牌验签失效；响应用新纪元给当前设备签发新 Cookie，无缝续登。
+    不轮换 secret.key：签名密钥与数据目录其他派生同源，轮换代价大于收益。
+    """
+    require_auth(request)
+    pw = body.get("password")
+    if not isinstance(pw, str) or not 8 <= len(pw) <= 128:
+        raise HTTPException(status_code=400, detail="密码长度需在 8 到 128 位之间")
+    auth.set_password_hash(pw)
+    auth.bump_session_epoch()
+    resp = JSONResponse({"ok": True})
+    _session_cookie(resp)
     return resp
 
 
@@ -469,6 +538,13 @@ def notify_test(request: Request, body: dict):
 @app.on_event("startup")
 def start_notify_scheduler():
     """后台线程：每日到点扫描到期订阅并发送提醒邮件（v1.4.0）。"""
+    # 忘记密码恢复检测（v1.7.2）：重置开关或初始密码环境变量变化时清除面板密码，
+    # 回退环境变量初始值。失败不阻断启动，只记日志。
+    try:
+        auth.clear_custom_password_if_reset()
+    except Exception:
+        import traceback
+        print("[startup] password recovery check failed:\n" + traceback.format_exc(), flush=True)
     threading.Thread(target=mailer.scheduler_loop, args=(db, get_setting, set_setting),
                      daemon=True, name="notify-scheduler").start()
     threading.Thread(target=purge_loop, daemon=True, name="purge-deleted").start()
@@ -1440,5 +1516,13 @@ def index():
 def help_smtp():
     # SMTP 授权码教程帮助页（内容源 docs/smtp-guide.zh.md，渲染脚本 scripts/render_smtp_docs.py）
     path = os.path.join(STATIC_DIR, "docs", "smtp-guide.zh.html")
+    with open(path, encoding="utf-8") as f:
+        return HTMLResponse(f.read(), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/help/password-reset")
+def help_password_reset():
+    """忘记密码恢复指引（源 static/docs/password-reset.zh.html）。"""
+    path = os.path.join(STATIC_DIR, "docs", "password-reset.zh.html")
     with open(path, encoding="utf-8") as f:
         return HTMLResponse(f.read(), headers={"Cache-Control": "no-cache"})
