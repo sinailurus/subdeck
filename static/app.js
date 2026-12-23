@@ -199,7 +199,7 @@ const STR = {
     rebateDelFail: "Delete failed: ", saveFirstRebate2: "Save the subscription before adding a rebate",
     rebateNeedDateAmt: "Rebate date and amount are required", rebateSaved: "Rebate recorded", rebateSaveFail: "Failed to record: ",
     subSaveFail: "Save failed: ", rateStatusUpd: (d) => `Last updated: ${d}.`, rateStatusNone: "Rates not synced yet.",
-    crMissingTitle2: (n) => `${n} currencies not counted yet (no rates)`, crConvert: "Convert",
+    crMissingTitle2: (n) => `${n} ${n === 1 ? "currency" : "currencies"} not counted yet (no rates)`, crConvert: "Convert",
     crAutoTaken: "Auto rate active", crManual: "Manual - no auto update", crRemove: "Remove",
     crNeedPositive: "Enter a rate greater than 0", crSetOk: (a, b) => `1 ${a} = ${b} set`, crRemoveOk: (c) => `Manual rate for ${c} removed`,
     loginBgSaved: "Login background updated. Log out to see it", loginMaskSaved: "Mask saved",
