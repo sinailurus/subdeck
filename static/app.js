@@ -1168,6 +1168,7 @@ $("#cal-prev").addEventListener("click", () => shiftMonth(-1));
 $("#cal-next").addEventListener("click", () => shiftMonth(1));
 $("#cal-today").addEventListener("click", () => {
   state.cal.ym = todayISO().slice(0, 7);
+  state.cal.selected = todayISO();   // 点今=回到今天并选中今天（澎湃语义），今日无续费时明细给出空态反馈
   renderCalendar();
   renderCalDetail(state.cal.selected);
 });
