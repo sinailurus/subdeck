@@ -76,9 +76,9 @@ const STR = {
     pwStrengthWeak: "弱：建议 12 位以上，混合大小写、数字与符号",
     lblBase: "基准币种（统计折算用）", lblRemindDays: "提前提醒天数（待付款区）", lblLang: "界面语言 / Language",
     btnSaveSettings: "保存设置", lblThemeColor: "主题色", phCustomColor: "自定义 #RRGGBB",
-    btnResetDefault: "恢复默认", lblSkin: "界面风格", skinSolid: "实色", skinGlass: "点缀玻璃", skinGlassPlus: "重度玻璃 · 实验",
+    btnResetDefault: "恢复默认", lblSkin: "界面风格", skinGlass: "玻璃", skinGlassPlus: "重度玻璃",
     lblBgImage: "背景图", bgNotSet: "未设置",
-    bgSolidNote: "实色档背景以较低强度显示（60%），点缀玻璃与重度玻璃更通透。", btnUploadBg: "上传自定义背景", btnDisableBg: "关闭背景图", lblMask: "遮罩浓度",
+    btnUploadBg: "上传自定义背景", btnDisableBg: "关闭背景图", lblMask: "遮罩浓度",
     lblAppName: "应用名称", lblBrandIcon: "品牌图标", btnUploadIcon: "上传图标", btnIconReset: "恢复默认 S",
     lblLoginTitle: "登录页标题（留空 = 跟随应用名）", lblWelcome: "欢迎语（可选，留空隐藏）",
     lblLoginBg: "背景（主题渐变 / 内置预设 / 自定义图片，预设与主应用共用）",
@@ -93,7 +93,7 @@ const STR = {
     btnCopy: "复制", btnResetIcs: "重置链接", btnExport: "导出备份包", btnImport: "导入备份包",
     btnRollback: "回滚上次导入", btnLogout: "退出登录", crMissingTitle: "以下币种暂未计入统计", crActiveTitle: "已生效",
     hintAppearance: "所有外观设置保存到服务端，手机 / 电脑 / 平板访问时自动同步，无需逐台设置。",
-    hintSkin: "深色模式下三档均为玻璃质感，按通透度分级：实色最沉稳，点缀玻璃适中，重度玻璃最通透（实验性）；浅色模式下实色与点缀玻璃保持不透明卡片。",
+    hintSkin: "两档均为玻璃质感，卡片实时折射背景流动光斑：玻璃可读优先，重度玻璃更通透沉浸。",
     hintBg: "预设点击即用；上传会自动压缩（长边 ≤1920）。搭配「重度玻璃」风格：背景透过毛玻璃卡片更有层次。",
     hintAppName: "顶栏与标签页即时生效（≤12 字）。手机主屏图标名称需重新添加快捷方式后更新。",
     hintIcon: "顶栏 / 登录页 / 浏览器标签 / 主屏图标同步更换。建议方形图，≤2MB。",
@@ -246,9 +246,9 @@ const STR = {
     pwStrengthWeak: "Weak: use 12+ characters mixing letter cases, digits and symbols",
     lblBase: "Base currency (for conversion)", lblRemindDays: "Remind days ahead (due-soon list)", lblLang: "Language / 界面语言",
     btnSaveSettings: "Save settings", lblThemeColor: "Theme color", phCustomColor: "Custom #RRGGBB",
-    btnResetDefault: "Reset to default", lblSkin: "Interface style", skinSolid: "Solid", skinGlass: "Glass accents", skinGlassPlus: "Deep glass · experimental",
+    btnResetDefault: "Reset to default", lblSkin: "Interface style", skinGlass: "Glass", skinGlassPlus: "Deep glass",
     lblBgImage: "Background image", bgNotSet: "Not set",
-    bgSolidNote: "In Solid style the background shows at reduced strength (60%); Glass accents and Deep glass show it more prominently.", btnUploadBg: "Upload custom background", btnDisableBg: "Disable background", lblMask: "Mask opacity",
+    btnUploadBg: "Upload custom background", btnDisableBg: "Disable background", lblMask: "Mask opacity",
     lblAppName: "App name", lblBrandIcon: "Brand icon", btnUploadIcon: "Upload icon", btnIconReset: "Reset to default S",
     lblLoginTitle: "Login title (empty = follow app name)", lblWelcome: "Welcome message (optional, empty hides it)",
     lblLoginBg: "Background (theme gradient / built-in presets / custom image; presets shared with the main app)",
@@ -263,7 +263,7 @@ const STR = {
     btnCopy: "Copy", btnResetIcs: "Reset link", btnExport: "Export backup", btnImport: "Import backup",
     btnRollback: "Roll back last import", btnLogout: "Log out", crMissingTitle: "These currencies are not counted yet", crActiveTitle: "Active",
     hintAppearance: "All appearance settings are stored on the server and sync automatically across phone / desktop / tablet.",
-    hintSkin: "In dark mode all three styles share a glass finish, ranked by translucency: Solid is the most opaque, Glass accents is balanced, Deep glass is the most transparent (experimental). In light mode Solid and Glass accents keep opaque cards.",
+    hintSkin: "Both styles are real glass that refracts the animated blobs behind: Glass favors readability, Deep glass is more immersive.",
     hintBg: "Presets apply on click; uploads are compressed automatically (long edge ≤1920). Pairs with the Deep glass style: the background shows through the frosted cards.",
     hintAppName: "Applies to the top bar and browser tab instantly (≤12 characters). The phone home-screen label updates after re-adding the shortcut.",
     hintIcon: "Applies to the top bar / login page / browser tab / home-screen icon together. Square images recommended, ≤2MB.",
@@ -1839,14 +1839,6 @@ function renderAppearanceControls() {
   $("#set-app-name").value = s.app_name;
   $("#theme-color-input").value = s.theme_color || "";
   document.querySelectorAll('input[name="set-skin"]').forEach((r) => r.checked = r.value === (s.skin || "glass"));
-  // 实色风格不渲染背景层（CSS display:none），这里显性提示并禁用背景图编辑区，避免静默失效
-  const solidSkin = (s.skin || "glass") === "solid";
-  const bgRow = $("#bg-image-row");
-  if (bgRow) {
-    bgRow.classList.toggle("bg-disabled", solidSkin);
-    const solidNote = $("#bg-solid-note");
-    if (solidNote) solidNote.hidden = !solidSkin;
-  }
   document.querySelectorAll("#chart-seg .seg-btn").forEach((b) =>
     b.classList.toggle("active", b.dataset.chart === (s.chart_style || "bars")));
   $("#bg-mask").value = s.bg_mask;

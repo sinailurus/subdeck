@@ -225,7 +225,20 @@ def settings_ext():
     b, _ = call("GET", "/api/settings", cookie=C)
     for k in ("app_name", "theme_color", "skin", "bg_image", "bg_mask", "chart_style", "brand_icon"):
         assert k in b, k
-    assert b["skin"] in ("solid", "glass", "glassplus"), b
+    assert b["skin"] in ("glass", "glassplus"), b
+    # 1.7.2 皮肤两档收敛：写入严格拒绝 solid
+    call("PUT", "/api/settings", {"skin": "solid"}, cookie=C, expect=400)
+    print("  OK 已移除的实色皮肤被写入白名单拒绝")
+    # 读取归一：本地起服务且拿到库路径时直连验证（沙箱/CI 传 SUBDECK_DB_PATH）
+    _dbp = os.environ.get("SUBDECK_DB_PATH")
+    if _dbp:
+        import sqlite3 as _sq
+        _db = _sq.connect(_dbp)
+        _db.execute("INSERT INTO settings (key, value) VALUES ('skin', 'solid') ON CONFLICT(key) DO UPDATE SET value='solid'")
+        _db.commit(); _db.close()
+        _b3, _ = call("GET", "/api/settings", cookie=C)
+        assert _b3["skin"] == "glass", f"solid 归一失败: {_b3['skin']}"
+        print("  OK 存量 solid 皮肤无感归一为玻璃")
 check("settings含外观键", settings_ext)
 
 def put_appearance():

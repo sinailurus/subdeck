@@ -26,7 +26,7 @@ from .db import BG_DIR, LOGO_DIR, db, get_setting, init_db, set_setting
 from .ical import generate_ics
 from . import mailer
 
-APP_VERSION = "1.7.1"
+APP_VERSION = "1.7.2"
 if getattr(sys, "frozen", False):
     # PyInstaller 打包（Windows exe，v1.6.0）：静态资源解包在 sys._MEIPASS/static
     STATIC_DIR = os.path.join(sys._MEIPASS, "static")
@@ -304,7 +304,8 @@ def _settings_payload(conn: sqlite3.Connection) -> dict:
         # ---- v1.2.0 外观与品牌 ----
         "app_name": get_setting(conn, "app_name", "SubDeck") or "SubDeck",
         "theme_color": get_setting(conn, "theme_color", ""),
-        "skin": get_setting(conn, "skin", "glass") or "glass",
+        # 读取归一：存量 "solid"（1.7.2 已移除）无感映射为默认 glass，前端不再出现未知档
+        "skin": (lambda v: v if v in ALLOWED_SKINS else "glass")(get_setting(conn, "skin", "glass") or "glass"),
         "bg_image": get_setting(conn, "bg_image", ""),
         "bg_mask": int(get_setting(conn, "bg_mask", "35") or 35),
         "chart_style": get_setting(conn, "chart_style", "bars") or "bars",
@@ -331,7 +332,9 @@ def _settings_payload(conn: sqlite3.Connection) -> dict:
     }
 
 
-ALLOWED_SKINS = {"solid", "glass", "glassplus"}
+# 1.7.2 皮肤收敛为两档玻璃（glass/glassplus），实色档移除；
+# 存量库里的 "solid" 在读取时无感归一为默认 glass（写入白名单只收两档）。
+ALLOWED_SKINS = {"glass", "glassplus"}
 ALLOWED_CHARTS = {"bars", "donut", "pie"}
 # 登录页背景："" 主题渐变（默认）/ "none" 无背景 / preset:xxx 内置 / 上传文件名
 ALLOWED_LOGIN_BG_EMPTY = {"", "none"}

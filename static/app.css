@@ -108,17 +108,58 @@ body {
 }
 .doc-content th { background: var(--primary-weak); font-weight: 600; }
 
-/* ---------- 外观背景层（皮肤色晕 / 自定义背景图） ---------- */
+/* ---------- 外观背景层（流动光斑 / 自定义背景图） ----------
+ * 光斑实时渲染：四层光斑缓慢漂移（GPU 合成层 transform 动画，不触发重绘），
+ * 玻璃卡 backdrop-filter 每帧采样背后合成层，透出的光色随之流动。
+ * 配色对齐光斑家族标准（Cuniculus 品牌配方）：主斑+双辅斑+暖色点缀，四色相层次。
+ * 浅色基底+浅色光斑（SubDeck 浅色默认）；深色模式切换深色基三停。 */
 #bg-layer {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(620px 420px at 10% -6%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
-    radial-gradient(700px 520px at 106% 16%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 72%),
-    radial-gradient(560px 420px at 50% 116%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 74%);
+  background: linear-gradient(163deg, #eef1fb 0%, #e9edf8 55%, #edeff5 100%);
 }
-body[data-skin="solid"] #bg-layer { opacity: .6; }                 /* A 实色：背景保留但收敛（深色卡片为玻璃，需要背景透出） */
-body[data-skin="glass"] #bg-layer { opacity: .72; }                /* B 点缀玻璃：柔和色晕 */
+[data-theme="dark"] #bg-layer {
+  background: linear-gradient(163deg, #141828 0%, #10141f 55%, #0d1119 100%);
+}
+.bg-blob {
+  position: absolute; border-radius: 50%;
+  will-change: transform;
+  animation: blob-drift 30s ease-in-out infinite alternate;
+}
+.bg-blob-1 {
+  width: 720px; height: 480px; left: calc(14% - 360px); top: calc(6% - 240px);
+  background: radial-gradient(closest-side, rgba(76, 110, 245, .34), transparent 62%);
+  animation-duration: 26s;
+}
+.bg-blob-2 {
+  width: 820px; height: 560px; right: -12%; top: 2%;
+  background: radial-gradient(closest-side, rgba(96, 165, 250, .26), transparent 62%);
+  animation-duration: 34s; animation-delay: -9s;
+}
+.bg-blob-3 {
+  width: 1000px; height: 700px; left: 46%; bottom: -28%;
+  background: radial-gradient(closest-side, rgba(139, 92, 246, .22), transparent 64%);
+  animation-duration: 42s; animation-delay: -21s;
+}
+.bg-blob-4 {
+  width: 560px; height: 420px; left: 66%; top: 38%;
+  background: radial-gradient(closest-side, rgba(232, 168, 74, .14), transparent 66%);
+  animation-duration: 50s; animation-delay: -33s;
+}
+[data-theme="dark"] .bg-blob-1 { background: radial-gradient(closest-side, rgba(76, 110, 245, .38), transparent 62%); }
+[data-theme="dark"] .bg-blob-2 { background: radial-gradient(closest-side, rgba(96, 165, 250, .28), transparent 62%); }
+[data-theme="dark"] .bg-blob-3 { background: radial-gradient(closest-side, rgba(139, 92, 246, .26), transparent 64%); }
+[data-theme="dark"] .bg-blob-4 { background: radial-gradient(closest-side, rgba(232, 168, 74, .16), transparent 66%); }
+@keyframes blob-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(5.5%, 4.5%) scale(1.09); }
+}
+/* 自定义背景图模式：光斑不参与（图片壁纸语义为静态），遮罩浓度走 --bg-mask-a */
+#bg-layer.has-bg-img .bg-blob { display: none; }
+body[data-skin="glass"] #bg-layer { opacity: .88; }                /* B 玻璃：色晕柔和 */
 body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度玻璃：色晕全开 */
+@media (prefers-reduced-motion: reduce) {
+  .bg-blob { animation: none; }
+}
 /* 自定义背景图模式：JS 切换 .has-bg-img 并注入背景 URL；遮罩浓度走 --bg-mask-a */
 #bg-layer.has-bg-img {
   background-image:
@@ -347,8 +388,6 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 .form-inline-grid .f-unit label { font-size: 13px; }
 .form-inline-grid .f-unit-check { padding-bottom: 9px; }
 /* 实色风格下背景图编辑区禁用（背景层被 display:none，避免静默失效） */
-.form-row.bg-disabled .bg-editor { opacity: .55; pointer-events: none; }
-.form-row.bg-disabled .preset-row { pointer-events: none; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 
 /* ---------- 工具栏 ---------- */
@@ -754,7 +793,6 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
   backdrop-filter: blur(8px) saturate(1.2);
   -webkit-backdrop-filter: blur(8px) saturate(1.2);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .28);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
   border-color: color-mix(in srgb, var(--line) 40%, transparent);
 }
 [data-theme="dark"] #btn-undo {
@@ -802,55 +840,50 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 .i-sun, [data-theme="dark"] .i-moon { display: none; }
 [data-theme="dark"] .i-sun { display: block; }
 
-/* ---------- 三档界面皮肤（A 实色 / B 点缀玻璃 / C 重度玻璃） ----------
- * 任何皮肤 × 深浅主题 = 6 种显示状态，新增模块需全部自查。
- * B/C 档的背景色晕见 #bg-layer；此处管理卡片材质。 */
-/* 深色模式三档统一玻璃质感（定稿 B 配方派生），按不透明度分层避免黑成一团：
-   A 实色 .82+blur8（最稳） / B 点缀 .58+blur12 / C 重度 .42+blur14（原样） */
-[data-theme="dark"] body[data-skin="solid"] :is(.panel, .stat-card, .settings-nav, .modal, .login-card, .sub-card) {
-  background: rgba(16, 26, 42, .82);
-  backdrop-filter: blur(8px) saturate(1.2);
-  -webkit-backdrop-filter: blur(8px) saturate(1.2);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .28);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
-  border-color: color-mix(in srgb, var(--line) 40%, transparent);
-}
+/* ---------- 两档界面皮肤（B 玻璃 / C 重度玻璃） ----------
+ * 皮肤 × 深浅主题 = 4 种显示状态，新增模块需全部自查（11-30 教训：只做深色浅色名存实亡）。
+ * 浅深两态全部玻璃化（2026-12-30 定稿）：底色降白度透出流动光斑，saturate+brightness
+ * 提亮折射替代 text-shadow 垫影（苹果 vibrancy 近似，HIG：大面积容器保持较高不透明度）。
+ * B 玻璃（默认，可读优先） / C 重度玻璃（沉浸优先）。 */
 [data-theme="dark"] body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-card, .sub-card) {
   background: rgba(16, 26, 42, .58);
-  backdrop-filter: blur(12px) saturate(1.3);
-  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.6) brightness(1.05);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(1.05);
   box-shadow: 0 10px 28px rgba(0, 0, 0, .40), inset 0 1px 0 rgba(255, 255, 255, .30);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .42);
   border-color: color-mix(in srgb, var(--line) 30%, transparent);
 }
-/* C 重度玻璃（glassplus，实验性）：大卡片半透明毛玻璃，透出背景层 */
-/* 玻璃质感按定稿配方：深色底蓝黑+blur14/saturate135%+顶缘内高光+轻拟物投影+深色文字投影 */
-body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav) {
-  background: color-mix(in srgb, var(--card) 74%, transparent);
-  backdrop-filter: blur(14px) saturate(1.35);
-  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-card, .sub-card) {
+  background: rgba(255, 255, 255, .52);
+  backdrop-filter: blur(22px) saturate(1.9) brightness(1.08);
+  -webkit-backdrop-filter: blur(22px) saturate(1.9) brightness(1.08);
+  box-shadow: 0 8px 28px rgba(29, 39, 64, .10), inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 0 0 1px rgba(255, 255, 255, .28);
+  border-color: color-mix(in srgb, var(--line) 24%, transparent);
 }
-[data-theme="dark"] body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav) {
-  background: rgba(16, 26, 42, .42);
-}
+/* C 重度玻璃：卡片高透毛玻璃，光斑透感全开；saturate/brightness 拉满保文字对比 */
 body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav) {
+  background: rgba(255, 255, 255, .38);
+  backdrop-filter: blur(26px) saturate(2.0) brightness(1.1);
+  -webkit-backdrop-filter: blur(26px) saturate(2.0) brightness(1.1);
+  box-shadow: 0 8px 28px rgba(29, 39, 64, .10), inset 0 1px 0 rgba(255, 255, 255, .62), inset 0 0 0 1px rgba(255, 255, 255, .26);
   border-color: color-mix(in srgb, var(--line) 22%, transparent);
 }
 [data-theme="dark"] body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav) {
+  background: rgba(16, 26, 42, .32);
+  backdrop-filter: blur(26px) saturate(1.7) brightness(1.06);
+  -webkit-backdrop-filter: blur(26px) saturate(1.7) brightness(1.06);
   box-shadow: 0 10px 28px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .32);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  border-color: color-mix(in srgb, var(--line) 22%, transparent);
 }
 /* C 档下订阅卡与大卡片同材质（半透明+毛玻璃），保持全页观感一致 */
 body[data-skin="glassplus"] .sub-card {
-  background: color-mix(in srgb, var(--card) 74%, transparent);
-  backdrop-filter: blur(14px) saturate(1.35);
-  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  background: rgba(255, 255, 255, .38);
+  backdrop-filter: blur(26px) saturate(2.0) brightness(1.1);
+  -webkit-backdrop-filter: blur(26px) saturate(2.0) brightness(1.1);
   border-color: color-mix(in srgb, var(--line) 22%, transparent);
 }
 [data-theme="dark"] body[data-skin="glassplus"] .sub-card {
-  background: rgba(16, 26, 42, .42);
+  background: rgba(16, 26, 42, .32);
   box-shadow: 0 10px 28px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .32);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
 }
 /* C 档下表单控件微透，保持文字可读 */
 body[data-skin="glassplus"] :is(.modal input, .modal select, .modal textarea) {
@@ -918,7 +951,6 @@ body[data-skin="glassplus"] .seg-btn.active { background: color-mix(in srgb, var
 [data-theme="dark"] .fx-badge {
   background: rgba(13, 20, 36, .66);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
 }
 [data-theme="dark"] .car-badge-lg { border-color: rgba(255, 255, 255, .18); }
 [data-theme="dark"] .due-badge.due-ok,
