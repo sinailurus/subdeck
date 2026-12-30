@@ -174,8 +174,6 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 16px;
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
 .topbar-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; }
@@ -745,8 +743,6 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
   display: flex; justify-content: space-around;
-  background: color-mix(in srgb, var(--card) 92%, transparent);
-  backdrop-filter: blur(8px);
   border-top: 1px solid var(--line);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
 }
@@ -788,13 +784,6 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
   font-size: 13px; cursor: pointer; white-space: nowrap;
 }
 #btn-undo:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
-[data-theme="dark"] #undo-bar {
-  background: rgba(16, 26, 42, .82);
-  backdrop-filter: blur(8px) saturate(1.2);
-  -webkit-backdrop-filter: blur(8px) saturate(1.2);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .28);
-  border-color: color-mix(in srgb, var(--line) 40%, transparent);
-}
 [data-theme="dark"] #btn-undo {
   background: var(--primary);
   color: #fff;
@@ -845,14 +834,14 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
  * 浅深两态全部玻璃化（2026-12-30 定稿）：底色降白度透出流动光斑，saturate+brightness
  * 提亮折射替代 text-shadow 垫影（苹果 vibrancy 近似，HIG：大面积容器保持较高不透明度）。
  * B 玻璃（默认，可读优先） / C 重度玻璃（沉浸优先）。 */
-[data-theme="dark"] body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-card, .sub-card) {
+[data-theme="dark"] body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-card, .sub-card, .topbar, .bottom-nav, #undo-bar) {
   background: rgba(16, 26, 42, .58);
   backdrop-filter: blur(20px) saturate(1.6) brightness(1.05);
   -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(1.05);
   box-shadow: 0 10px 28px rgba(0, 0, 0, .40), inset 0 1px 0 rgba(255, 255, 255, .30);
   border-color: color-mix(in srgb, var(--line) 30%, transparent);
 }
-body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-card, .sub-card) {
+body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-card, .sub-card, .topbar, .bottom-nav, #undo-bar) {
   background: rgba(255, 255, 255, .52);
   backdrop-filter: blur(22px) saturate(1.9) brightness(1.08);
   -webkit-backdrop-filter: blur(22px) saturate(1.9) brightness(1.08);
@@ -860,14 +849,14 @@ body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-ca
   border-color: color-mix(in srgb, var(--line) 24%, transparent);
 }
 /* C 重度玻璃：卡片高透毛玻璃，光斑透感全开；saturate/brightness 拉满保文字对比 */
-body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav) {
+body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav, .topbar, .bottom-nav, #undo-bar) {
   background: rgba(255, 255, 255, .38);
   backdrop-filter: blur(26px) saturate(2.0) brightness(1.1);
   -webkit-backdrop-filter: blur(26px) saturate(2.0) brightness(1.1);
   box-shadow: 0 8px 28px rgba(29, 39, 64, .10), inset 0 1px 0 rgba(255, 255, 255, .62), inset 0 0 0 1px rgba(255, 255, 255, .26);
   border-color: color-mix(in srgb, var(--line) 22%, transparent);
 }
-[data-theme="dark"] body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav) {
+[data-theme="dark"] body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav, .topbar, .bottom-nav, #undo-bar) {
   background: rgba(16, 26, 42, .32);
   backdrop-filter: blur(26px) saturate(1.7) brightness(1.06);
   -webkit-backdrop-filter: blur(26px) saturate(1.7) brightness(1.06);
