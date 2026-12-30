@@ -1033,14 +1033,19 @@ async function refreshCalendar() {
 
 function renderCalendar() {
   const [y, m] = state.cal.ym.split("-").map(Number);
-  $("#cal-title").textContent = new Date(y, m - 1, 1).toLocaleDateString(LOCALE(), { year: "numeric", month: "long" });
+  const monthName = LOCALE() === "en"
+    ? new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long" })
+    : `${m} 月`;
+  $("#cal-title").innerHTML = `<span class="cal-title-m">${monthName}</span><span class="cal-title-y">${y}</span>`;
   const cur = state.settings.base_currency;
   const first = new Date(y, m - 1, 1);
   const offset = (first.getDay() + 6) % 7;              // 周一开头
   const daysIn = new Date(y, m, 0).getDate();
+  const prevDays = new Date(y, m - 1, 0).getDate();     // 上月天数（首部空位填上月尾）
   const today = todayISO();
   let html = "";
-  for (let i = 0; i < offset; i++) html += `<span class="cal-cell dim" aria-hidden="true"></span>`;
+  for (let i = 0; i < offset; i++) html += `<span class="cal-cell dim" aria-hidden="true"><span class="d">${prevDays - offset + 1 + i}</span></span>`;
+  const tail = (7 - ((offset + daysIn) % 7)) % 7;       // 尾部补齐整行填下月头
   for (let day = 1; day <= daysIn; day++) {
     const ds = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     const list = state.cal.byDate[ds] || [];
@@ -1052,7 +1057,7 @@ function renderCalendar() {
       ? `<span class="amt">${sym(list[0].currency)}${total % 1 ? total.toFixed(1) : total}</span>` : "";
     const names = list.map((e) => { const sub = state.subs.find((x) => x.id === e.id); return sub ? { id: sub.id, name: sub.name, color: sub.color || hashPick(sub.name) } : null; }).filter(Boolean);
     const evts = names.slice(0, 3).map((n) => `<span class="evt" data-sid="${n.id}"><span class="edot" style="background:${n.color}"></span>${esc(n.name)}</span>`).join("");
-    const more = names.length > 3 ? `<span class="more">+${names.length - 2}</span>` : "";
+    const more = names.length > 3 ? `<span class="more">+${names.length - 3}</span>` : "";   // slice(0,3) 显示 3 条，剩余数=N-3
     const cls = ["cal-cell", isToday ? "today" : "", isSel && !isToday ? "selected" : ""].join(" ");
     html += `<button type="button" class="${cls}" data-date="${ds}" aria-label="${ds}${list.length ? `，${list.length} 笔续费` : ""}">
       <span class="d">${day}</span>
@@ -1061,12 +1066,16 @@ function renderCalendar() {
       ${amt}
     </button>`;
   }
+  for (let d = 1; d <= tail; d++) html += `<span class="cal-cell dim" aria-hidden="true"><span class="d">${d}</span></span>`;
   $("#cal-grid").innerHTML = html;
   // 「今」按钮：文字随端宽切换；仅在选中了非当天日期时出现（澎湃日历语义）
   const todayBtn = $("#cal-today");
   if (todayBtn) {
     applyTodayLabel();
-    todayBtn.classList.toggle("hidden", state.cal.selected === today);
+    const showToday = state.cal.selected !== today;
+    todayBtn.classList.toggle("hidden", !showToday);
+    // 停靠空间联动：今钮显示时月历卡底部预留悬浮位，隐藏时收起不留空档
+    document.querySelector("#view-calendar .panel:first-child")?.classList.toggle("has-today-dock", showToday);
   }
   renderCalOverview();
   syncCalSideHeight();

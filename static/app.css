@@ -324,6 +324,31 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 /* ---------- 扣费日历（v1.3 独立 tab） ---------- */
 .cal-nav { display: flex; align-items: center; gap: 8px; }
 .cal-nav .icon-btn svg { width: 16px; height: 16px; }
+/* 翻月钮实体化（2026-12-30 学习参照拍板打样）：方块钮 44pt 热区，浅主题底+主题色箭头 */
+.cal-nav-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 12px;
+  border: none; background: var(--primary-weak); color: var(--primary);
+  cursor: pointer; transition: background .15s;
+}
+.cal-nav-btn:hover { background: color-mix(in srgb, var(--primary) 22%, transparent); }
+.cal-nav-btn:active { transform: scale(.96); }
+.cal-nav-btn svg { width: 18px; height: 18px; }
+/* 「今」钮桌面档：与翻月方块同族、与手机悬浮实色同语言（2026-12-30 TA 拍板一起改） */
+@media (min-width: 641px) {
+  #view-calendar #cal-today {
+    height: 40px; padding: 0 18px; border-radius: 12px;
+    background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+  #view-calendar #cal-today:hover { background: color-mix(in srgb, var(--primary) 86%, #000); }
+}
+/* 标题层级：月名大粗 + 年份中灰并列 */
+#cal-title { display: flex; align-items: baseline; gap: 8px; }
+#cal-title .cal-title-m { font-size: 21px; font-weight: 800; letter-spacing: .3px; }
+#cal-title .cal-title-y { font-size: 15px; font-weight: 500; color: var(--muted); }
+/* 相邻月 dim 日期：淡灰小一号 */
+.cal-cell.dim .d { font-size: 12px; }   /* 淡化由 .cal-cell.dim 统一控制，不再叠加第二层透明度 */
 .cal-week {
   display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px;
   margin-bottom: 4px;
@@ -338,10 +363,10 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
   font-family: inherit; color: var(--text);
 }
 .cal-cell:hover { background: var(--primary-weak); }
-.cal-cell.dim { color: var(--muted); opacity: .45; cursor: default; }
+.cal-cell.dim { color: var(--muted); opacity: .42; cursor: default; }
 .cal-cell.dim:hover { background: none; }
 .cal-cell .d { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
-.cal-cell .dots { display: flex; gap: 3px; height: 6px; }
+.cal-cell .dots { display: flex; gap: 3px; height: 6px; max-width: 100%; overflow: hidden; }   /* 极端多事件时点行裁在格内（11 点曾横穿三格） */
 .cal-cell .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
 .cal-cell .amt {
   font-size: 9.5px; color: var(--muted); line-height: 1.2;
@@ -864,7 +889,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   .table-wrap { display: block; }
   .bottom-nav { display: none; }
   .topnav { display: flex; }
-  .content { padding-bottom: 32px; }
+  .content { padding-bottom: 88px; }   /* 手机端给固定底导留位：32px 会让日历明细最后一条被遮 */
   .modal, .modal-mask { align-items: center; }
   .modal { border-radius: 18px; }
   .toast { bottom: 40px; }
@@ -1176,7 +1201,10 @@ body[data-skin="glassplus"] .suggest { background: rgba(255, 255, 255, .88); }
 #view-calendar .panel { position: relative; }
 @media (max-width: 640px) {
   #view-calendar .cal-hint { display: none; }
-  #view-calendar .panel:first-child { padding-bottom: 64px; }
+  /* 停靠空间与今钮显隐联动：钮隐藏时不留空档（2026-12-30 真机反馈：选中今天时卡底大片空白） */
+  #view-calendar .panel:first-child { padding-bottom: 18px; }
+  #view-calendar .panel:first-child.has-today-dock { padding-bottom: 64px; }
+  .cal-month-total { margin-top: 12px; }
   #cal-today {
     position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px;
     background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600;
