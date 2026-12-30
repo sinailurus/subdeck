@@ -638,7 +638,7 @@ const todayShortMQ = window.matchMedia("(max-width: 640px)");
 function applyTodayLabel() {
   const btn = $("#cal-today");
   if (!btn) return;
-  btn.textContent = todayShortMQ.matches ? (LOCALE() === "en" ? "Today" : "今")
+  btn.textContent = todayShortMQ.matches ? (LANG === "en" ? "Today" : "今")
                                           : t("calTodayBtn");
 }
 todayShortMQ.addEventListener("change", applyTodayLabel);
