@@ -108,7 +108,10 @@ const STR = {
     hintIcs1: "把下面的链接添加到手机/电脑的日历 App（如系统日历 → 添加订阅日历），扣费日会自动出现在日历里。",
     hintIcs2: "点击上方输入框会自动全选完整链接；推荐直接点「复制」按钮，再把完整链接粘贴到支持订阅的日历 App 中。若日历 App 不支持 URL 订阅或导入失败，可在浏览器打开链接下载 .ics 文件，再通过日历的「导入」功能一次性导入。链接长期有效，含访问令牌，等同密码，请勿公开分享；若怀疑泄露，可点下方按钮重置。",
     lastImportNote: (d, n, img) => `上次导入：${d} 的备份包 · 订阅 ${n} 条 · 图片 ${img} 张`,
-    calHint: "圆点为续费日，格内小字为当日合计金额；可翻看未来 12 个月。",
+    calOverviewTitle: "缴费概览",
+    ovLabel7: "未来 7 天",
+    ovLabel30: "未来 30 天",
+    calHint: "标记为当日续费的订阅；手机格内小字为当日合计。可翻看未来 12 个月。",
     exportTitle: "导出备份包",
     exportDesc: "备份包含全部订阅、设置与图片。是否包含敏感信息（如邮箱提醒的 SMTP 授权码）？包含后在新环境导入即可直接使用，无需重新配置。",
     exportSensitive: "包含敏感信息（SMTP 授权码等）", exportGo: "导出",
@@ -278,7 +281,10 @@ const STR = {
     hintIcs1: "Add the link below to a calendar app (e.g. system calendar → Add subscribed calendar) and billing dates appear automatically.",
     hintIcs2: "Clicking the field selects the full link; the Copy button is recommended. If your calendar app does not support URL subscriptions or fails to import, open the link in a browser to download the .ics file and import it once. The link works long-term and carries an access token equivalent to a password - do not share it publicly; reset it below if it leaks.",
     lastImportNote: (d, n, img) => `Last import: ${d}, ${n} subscriptions, ${img} images`,
-    calHint: "Dots mark renewal days; the small number in each cell is that day's total. Scroll up to 12 months ahead.",
+    calOverviewTitle: "Upcoming",
+    ovLabel7: "Next 7 days",
+    ovLabel30: "Next 30 days",
+    calHint: "Bars mark subscriptions renewing that day; on phones cells show the day total. Scroll up to 12 months ahead.",
     exportTitle: "Export backup",
     exportDesc: "The backup contains all subscriptions, settings and images. Include sensitive information (such as the SMTP auth code for email reminders)? If included, importing it in a new environment works immediately without reconfiguration.",
     exportSensitive: "Include sensitive information (SMTP auth code, etc.)", exportGo: "Export",
@@ -365,6 +371,7 @@ function applyStaticI18n() {
     const v = t(el.dataset.i18n);
     if (v != null) el.textContent = v;
   });
+  if (typeof applyTodayLabel === "function") applyTodayLabel();
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
     const v = t(el.dataset.i18nPh);
     if (v != null) el.placeholder = v;
@@ -626,6 +633,16 @@ function renderAll() {
 }
 
 /* ---------------- 导航 ---------------- */
+/* 手机端「今天」按钮悬浮化为单字（澎湃日历形态）；窄屏=单字，宽屏=全词 */
+const todayShortMQ = window.matchMedia("(max-width: 640px)");
+function applyTodayLabel() {
+  const btn = $("#cal-today");
+  if (!btn) return;
+  btn.textContent = todayShortMQ.matches ? (LOCALE() === "en" ? "Today" : "今")
+                                          : t("calTodayBtn");
+}
+todayShortMQ.addEventListener("change", applyTodayLabel);
+
 function switchView(name) {
   state.view = name;
   for (const v of ["dashboard", "subs", "calendar", "settings", "smtp-help"])
@@ -790,6 +807,12 @@ document.addEventListener("click", (e) => {
     if (!pop.hidden && !pop.parentElement.contains(e.target)) pop.hidden = true;
   });
 }, true);
+
+/* Esc 收起所有打开的下拉（HIG 菜单标准行为：Esc=取消） */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll('.suggest[role="listbox"]').forEach(pop => { pop.hidden = true; });
+});
 
 /* 输入建议弹层（替代 datalist：移动端 Chrome 弹全屏白板、无法样式化）。
    只挂本容器内的建议项，禁止全局 .suggest-item 选择（会误伤其他弹层）。 */
@@ -969,9 +992,10 @@ function renderBarsInto(box, cats, base) {
       </div>`).join("") + `</div>`;
 }
 
-function renderTimeline() {
+function renderTimeline(el) {
   const list = (state.stats.upcoming || []).filter((s) => s.days_until <= 30);
-  $("#timeline").innerHTML = list.length
+  const host = el || $("#timeline");
+  host.innerHTML = list.length
     ? list.map((s) => `
       <div class="tl-item ${s.days_until === 0 ? "today" : s.days_until === 1 ? "tomorrow" : ""}">
         <span class="tl-dot"></span>
@@ -1026,14 +1050,26 @@ function renderCalendar() {
     const total = list.reduce((a, e) => a + e.amount, 0);
     const amt = list.length && currencies.size === 1
       ? `<span class="amt">${sym(list[0].currency)}${total % 1 ? total.toFixed(1) : total}</span>` : "";
+    const names = list.map((e) => { const sub = state.subs.find((x) => x.id === e.id); return sub ? { id: sub.id, name: sub.name, color: sub.color || hashPick(sub.name) } : null; }).filter(Boolean);
+    const evts = names.slice(0, 3).map((n) => `<span class="evt" data-sid="${n.id}"><span class="edot" style="background:${n.color}"></span>${esc(n.name)}</span>`).join("");
+    const more = names.length > 3 ? `<span class="more">+${names.length - 2}</span>` : "";
     const cls = ["cal-cell", isToday ? "today" : "", isSel && !isToday ? "selected" : ""].join(" ");
     html += `<button type="button" class="${cls}" data-date="${ds}" aria-label="${ds}${list.length ? `，${list.length} 笔续费` : ""}">
       <span class="d">${day}</span>
       ${list.length ? `<span class="dots">${list.map(() => `<span class="dot"></span>`).join("")}</span>` : ""}
+      ${evts}${more}
       ${amt}
     </button>`;
   }
   $("#cal-grid").innerHTML = html;
+  // 「今」按钮：文字随端宽切换；仅在选中了非当天日期时出现（澎湃日历语义）
+  const todayBtn = $("#cal-today");
+  if (todayBtn) {
+    applyTodayLabel();
+    todayBtn.classList.toggle("hidden", state.cal.selected === today);
+  }
+  renderCalOverview();
+  syncCalSideHeight();
   // 月合计（同币种才显示）
   const monthPrefix = `${y}-${String(m).padStart(2, "0")}`;
   const monthList = Object.entries(state.cal.byDate).filter(([d]) => d.startsWith(monthPrefix)).flatMap(([, l]) => l);
@@ -1044,6 +1080,19 @@ function renderCalendar() {
     mt.innerHTML = `${t("monthTotalLine", monthList.length)} <strong>${fmtMoney(sum, monthList[0].currency)}</strong>`;
     mt.classList.remove("hidden");
   } else mt.classList.add("hidden");
+}
+
+/* 日历右栏「缴费概览」：7/30 天笔数与实缴合计（月历已承担 30 天总览，右栏只做量化摘要+选中日明细） */
+function renderCalOverview() {
+  const list = state.stats.upcoming || [];
+  const sum = (days) => list.filter((x) => x.days_until <= days)
+    .reduce((a, x) => a + (x.amount_converted != null ? x.amount_converted : (x.currency === state.settings.base_currency ? x.amount : 0)), 0);
+  const cnt = (days) => list.filter((x) => x.days_until <= days).length;
+  const base = state.settings.base_currency;
+  const el7 = $("#ov-7"); const el30 = $("#ov-30");
+  if (!el7 || !el30) return;
+  el7.textContent = `${cnt(7)} ${t("chargesUnit")} · ${fmtMoney(sum(7), base)}`;
+  el30.textContent = `${cnt(30)} ${t("chargesUnit")} · ${fmtMoney(sum(30), base)}`;
 }
 
 function renderCalDetail(ds) {
@@ -1057,7 +1106,7 @@ function renderCalDetail(ds) {
         const s = state.subs.find((x) => x.id === e.id) || e;
         const conv = s.currency !== state.settings.base_currency && s.amount_converted != null
           ? `<small> ≈ ${fmtMoney(s.amount_converted, state.settings.base_currency)}</small>` : "";
-        return `<div class="cal-item">
+        return `<div class="cal-item" data-sid="${e.id}">
           ${avatarHTML(s)}
           <div><div class="tl-name">${esc(e.name)}</div>
           ${e.category ? `<span class="cat-tag">${esc(catLabel(e.category))}</span>` : ""}</div>
@@ -1065,12 +1114,54 @@ function renderCalDetail(ds) {
         </div>`;
       }).join("")
     : `<div class="cal-detail-empty">${t("noCharges")}</div>`;
+  const detEl = $("#cal-detail");
+  if (detEl) { detEl.scrollTop = 0; updateCalFade(detEl); }
+}
+
+/* PC 右栏高度上限=左侧月历卡等高：概览固定可见，超限时明细区内部滚动（窄视口自动解除） */
+function updateCalFade(det) {
+  if (!det) return;
+  det.classList.toggle("fade-up", det.scrollTop > 4);
+  det.classList.toggle("fade-down", det.scrollTop + det.clientHeight < det.scrollHeight - 4);
+}
+
+function syncCalSideHeight() {
+  const left = document.querySelector("#view-calendar .panel:first-child");
+  const right = document.querySelector("#view-calendar .panel:last-child");
+  if (!left || !right) return;
+  if (!window.matchMedia("(min-width: 1024px)").matches) { right.style.maxHeight = ""; return; }
+  right.style.maxHeight = Math.round(left.getBoundingClientRect().height) + "px";
+}
+window.addEventListener("resize", syncCalSideHeight);
+
+/* 日历页左右呼应：hover 一侧条目，另一侧同订阅条目同步提亮；点明细条目直达编辑弹窗（桌面增强） */
+const calRoot = document.querySelector("#view-calendar");
+if (calRoot) {
+  const peerHit = (sid, on) => calRoot.querySelectorAll(`[data-sid="${sid}"]`)
+    .forEach((el) => el.classList.toggle("peer-hit", on));
+  calRoot.addEventListener("mouseover", (ev) => {
+    const t = ev.target.closest("[data-sid]");
+    if (t) peerHit(t.dataset.sid, true);
+  });
+  calRoot.addEventListener("mouseout", (ev) => {
+    const t = ev.target.closest("[data-sid]");
+    if (t) peerHit(t.dataset.sid, false);
+  });
+  calRoot.addEventListener("click", (ev) => {
+    const item = ev.target.closest(".cal-item[data-sid]");
+    if (!item) return;
+    const sub = state.subs.find((x) => String(x.id) === String(item.dataset.sid));
+    if (sub) openModal(sub);
+  });
+  const detEl = document.querySelector("#cal-detail");
+  if (detEl) detEl.addEventListener("scroll", () => updateCalFade(detEl));
 }
 
 function shiftMonth(n) {
   const [y, m] = state.cal.ym.split("-").map(Number);
   const d = new Date(y, m - 1 + n, 1);
   state.cal.ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  state.cal.selected = null;   // 翻月清选中（macOS 语义）：避免右栏明细与视野外日期脱节
   renderCalendar();
 }
 $("#cal-prev").addEventListener("click", () => shiftMonth(-1));

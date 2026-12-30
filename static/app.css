@@ -7,7 +7,7 @@
   --bg: #f4f6fb;
   --card: #ffffff;
   --text: #1c2333;
-  --muted: #7a849e;
+  --muted: #65708e;
   --line: #e6eaf2;
   --accent: #4f6ef7;            /* 主题色：用户设置后由 JS 覆盖（深色模式自动提亮） */
   --primary: var(--accent);
@@ -24,7 +24,7 @@
   --bg: #14161d;
   --card: #1d2027;
   --text: #e7eaf2;
-  --muted: #8b93a7;
+  --muted: #969eb3;
   --line: #2c313d;
   --accent: #6d87ff;            /* JS 未注入用户色时的深色默认 */
   --primary: var(--accent);
@@ -299,15 +299,15 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
   padding: 8px 0 8px 26px;
 }
 .tl-item::before {
-  content: ""; position: absolute; left: 9px; top: 0; bottom: 0;
-  width: 2px; background: var(--line);
+  content: ""; position: absolute; left: 10px; top: 0; bottom: 0;
+  width: 2px; background: color-mix(in srgb, var(--primary) 22%, transparent);
 }
 .tl-item:first-child::before { top: 50%; }
 .tl-item:last-child::before { bottom: 50%; }
 .tl-dot {
-  position: absolute; left: 4px; top: 50%; transform: translateY(-50%);
-  width: 12px; height: 12px; border-radius: 50%;
-  background: var(--card); border: 2.5px solid var(--muted); z-index: 1;
+  position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--card); border: 2px solid var(--primary); z-index: 1;
 }
 .tl-item.today .tl-dot { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 18%, var(--card)); }
 .tl-item.tomorrow .tl-dot { border-color: var(--warn); }
@@ -325,12 +325,12 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 .cal-nav { display: flex; align-items: center; gap: 8px; }
 .cal-nav .icon-btn svg { width: 16px; height: 16px; }
 .cal-week {
-  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px;
   margin-bottom: 4px;
 }
 .cal-week span { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; }
 .cal-weekend { color: var(--danger); opacity: .75; }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .cal-cell {
   min-height: 52px; padding: 4px 3px 5px;
   border-radius: 10px; border: none; background: none; cursor: pointer;
@@ -341,13 +341,31 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 .cal-cell.dim { color: var(--muted); opacity: .45; cursor: default; }
 .cal-cell.dim:hover { background: none; }
 .cal-cell .d { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.cal-cell .dots { display: flex; gap: 3px; height: 6px; }
+.cal-cell .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
 .cal-cell .amt {
   font-size: 9.5px; color: var(--muted); line-height: 1.2;
   font-variant-numeric: tabular-nums; max-width: 100%;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.cal-cell .dots { display: flex; gap: 3px; height: 6px; }
-.cal-cell .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
+/* PC 日历：格子内铺订阅名条（macOS 月视图密度），手机端不显示 */
+.cal-cell .evt {
+  display: none; width: 100%; max-width: 96px; margin-top: 1px;
+  font-size: 10.5px; line-height: 1.3; padding: 0 5px;
+  border-radius: 5px; color: var(--text); text-align: left;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cal-cell .evt .edot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+.cal-cell .more { display: none; font-size: 10px; color: var(--muted); line-height: 1.2; }
+@media (min-width: 768px) {
+  .cal-cell { min-height: 110px; padding: 6px 7px; }
+  .cal-cell .evt { display: block; max-width: 100%; font-size: 11px; line-height: 1.5; }
+  .cal-cell .more { display: block; }
+  .cal-cell .amt, .cal-cell .dots { display: none; }
+  .cal-grid, .cal-week { gap: 4px; }
+}
+/* 今天/选中高亮只包「数字」本身（澎湃/iOS/macOS 三家一致：不染整格） */
 .cal-cell.today { background: var(--primary); }
 .cal-cell.today .d, .cal-cell.today .amt { color: #fff; }
 .cal-cell.today .amt { color: rgba(255, 255, 255, .8); }
@@ -357,6 +375,36 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 .cal-cell.selected.today { background: var(--primary); outline: none; }
 .cal-cell.selected.today .d { color: #fff; }
 .cal-hint { margin: 10px 0 0; }
+/* 右栏分区头（HIG section header 语言：小灰标+段距，替代裸 margin） */
+#view-calendar .side-head { font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: .02em; margin: 0 0 10px; }
+#view-calendar .side-head.detached { margin-top: 30px; }
+/* 左右呼应：hover 一侧条目，另一侧同订阅条目同步提亮（轻量 peer 高亮） */
+.cal-item { cursor: pointer; border-radius: 8px; padding: 5px 7px; }
+.cal-item:hover, .cal-item.peer-hit { background: var(--primary-weak); }
+.evt.peer-hit { background: color-mix(in srgb, var(--primary) 20%, transparent); }
+.cal-overview { display: grid; gap: 8px; margin-top: 4px; }
+.cal-overview .ov-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  font-size: 13.5px;
+}
+.cal-overview .ov-row span { color: var(--muted); }
+.cal-overview .ov-row strong { font-variant-numeric: tabular-nums; font-weight: 700; }
+/* PC 双栏（macOS 桌面语言）：月历铺左，当日扣费详情靠右；消除纵向堆叠的空旷 */
+@media (min-width: 1024px) {
+  #view-calendar { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 16px; align-items: start; }
+  #view-calendar .panel { margin-bottom: 0; }
+  #view-calendar .cal-hint { display: none; }
+  /* 右栏定高封顶：条目再多也是内部滚动（页面长度由月历决定），sticky 跟随滚动常驻可见 */
+  #view-calendar .panel:last-child { position: sticky; top: 16px; display: flex; flex-direction: column; overflow: hidden; }
+  #view-calendar #cal-detail {
+    overflow-y: auto; min-height: 0;
+    --fade-top: 0px; --fade-bottom: 0px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+  }
+  #view-calendar #cal-detail.fade-up { --fade-top: 28px; }
+  #view-calendar #cal-detail.fade-down { --fade-bottom: 28px; }
+}
 .cal-detail { display: grid; gap: 8px; }
 .cal-item {
   display: flex; align-items: center; gap: 10px; padding: 4px 0;
@@ -401,8 +449,8 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip {
-  padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line);
-  background: var(--card); color: var(--muted); cursor: pointer; font-size: 13.5px;
+  padding: 5px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  background: color-mix(in srgb, var(--card) 62%, transparent); color: var(--muted); cursor: pointer; font-size: 13px;
   white-space: nowrap;   /* v1.6.14：窄容器下防按钮内文字换行（armed 7字态曾折成两行） */
 }
 .chip.active { background: var(--primary-weak); border-color: var(--primary); color: var(--primary); font-weight: 600; }
@@ -607,6 +655,11 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 }
 /* v1.6.16：选中描边改 box-shadow 外环。原 2px transparent border 区域在移动端会把渐变背景渲出半透明边，色块看着像没填满（用户真机截图反馈） */
 .theme-swatch.active { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text); }
+/* HIG 44px 最小触控热区：视觉尺寸不动，伪元素外扩可点范围 */
+.theme-swatch::after, .preset-swatch::after, .seg-btn::after {
+  content: ""; position: absolute; inset: -8px;
+}
+.theme-swatch, .preset-swatch, .seg-btn { position: relative; }
 .theme-swatch.default {
   background: linear-gradient(135deg, #4f6ef7 50%, #6d87ff 50%);
 }
@@ -636,6 +689,11 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
 .mask-row { display: flex; align-items: center; gap: 10px; }
 .mask-row input[type="range"] { flex: 1; accent-color: var(--primary); }
 .mask-row span { min-width: 38px; }
+
+/* 原生 UI 清零：隐藏 number 输入的原生上下箭头（浅深主题均与界面不搭） */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 /* ---------- 登录页 ---------- */
 .login-view {
@@ -834,14 +892,14 @@ body[data-skin="glassplus"] #bg-layer { opacity: 1; }              /* C 重度�
  * 浅深两态全部玻璃化（2026-12-30 定稿）：底色降白度透出流动光斑，saturate+brightness
  * 提亮折射替代 text-shadow 垫影（苹果 vibrancy 近似，HIG：大面积容器保持较高不透明度）。
  * B 玻璃（默认，可读优先） / C 重度玻璃（沉浸优先）。 */
-[data-theme="dark"] body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-card, .sub-card, .topbar, .bottom-nav, #undo-bar) {
+[data-theme="dark"] body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-card, .sub-card, .topbar, .bottom-nav, .suggest) {
   background: rgba(16, 26, 42, .58);
   backdrop-filter: blur(20px) saturate(1.6) brightness(1.05);
   -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(1.05);
   box-shadow: 0 10px 28px rgba(0, 0, 0, .40), inset 0 1px 0 rgba(255, 255, 255, .30);
   border-color: color-mix(in srgb, var(--line) 30%, transparent);
 }
-body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-card, .sub-card, .topbar, .bottom-nav, #undo-bar) {
+body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-card, .sub-card, .topbar, .bottom-nav, .suggest) {
   background: rgba(255, 255, 255, .52);
   backdrop-filter: blur(22px) saturate(1.9) brightness(1.08);
   -webkit-backdrop-filter: blur(22px) saturate(1.9) brightness(1.08);
@@ -849,14 +907,14 @@ body[data-skin="glass"] :is(.panel, .stat-card, .settings-nav, .modal, .login-ca
   border-color: color-mix(in srgb, var(--line) 24%, transparent);
 }
 /* C 重度玻璃：卡片高透毛玻璃，光斑透感全开；saturate/brightness 拉满保文字对比 */
-body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav, .topbar, .bottom-nav, #undo-bar) {
+body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav, .topbar, .bottom-nav, .suggest) {
   background: rgba(255, 255, 255, .38);
   backdrop-filter: blur(26px) saturate(2.0) brightness(1.1);
   -webkit-backdrop-filter: blur(26px) saturate(2.0) brightness(1.1);
   box-shadow: 0 8px 28px rgba(29, 39, 64, .10), inset 0 1px 0 rgba(255, 255, 255, .62), inset 0 0 0 1px rgba(255, 255, 255, .26);
   border-color: color-mix(in srgb, var(--line) 22%, transparent);
 }
-[data-theme="dark"] body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav, .topbar, .bottom-nav, #undo-bar) {
+[data-theme="dark"] body[data-skin="glassplus"] :is(.panel, .stat-card, .login-card, .modal, .settings-nav, .topbar, .bottom-nav, .suggest) {
   background: rgba(16, 26, 42, .32);
   backdrop-filter: blur(26px) saturate(1.7) brightness(1.06);
   -webkit-backdrop-filter: blur(26px) saturate(1.7) brightness(1.06);
@@ -882,7 +940,7 @@ body[data-skin="glassplus"] :is(.modal input, .modal select, .modal textarea) {
 body[data-skin="glassplus"] .seg-btn.active { background: color-mix(in srgb, var(--card) 92%, transparent); }
 
 /* ---------------- 手动汇率面板（v1.6.1） ---------------- */
-.btn.small { padding: 5px 12px; font-size: 12.5px; border-radius: 999px; }
+.btn.small { padding: 5px 12px; font-size: 12.5px; }
 .btn.small.ghost {
   background: color-mix(in srgb, var(--text) 6%, transparent);
   border-color: color-mix(in srgb, var(--text) 26%, transparent);
@@ -1075,6 +1133,51 @@ body[data-skin="glassplus"] .seg-btn.active { background: color-mix(in srgb, var
 }
 .suggest-item:hover {
   background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+/* 撤销条为 ID 选择器，不能混入类级 :is 名单（ID 会把整条规则特异性抬到 ID 级，
+   压死后续类级覆盖——12-30 实锤）。单独按档位玻璃化： */
+body[data-skin="glass"] #undo-bar {
+  background: rgba(255, 255, 255, .52);
+  backdrop-filter: blur(22px) saturate(1.9) brightness(1.08);
+  -webkit-backdrop-filter: blur(22px) saturate(1.9) brightness(1.08);
+  box-shadow: 0 8px 28px rgba(29, 39, 64, .10), inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+[data-theme="dark"] body[data-skin="glass"] #undo-bar {
+  background: rgba(16, 26, 42, .58);
+  backdrop-filter: blur(20px) saturate(1.6) brightness(1.05);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(1.05);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .40), inset 0 1px 0 rgba(255, 255, 255, .30);
+}
+body[data-skin="glassplus"] #undo-bar {
+  background: rgba(255, 255, 255, .38);
+  backdrop-filter: blur(26px) saturate(2.0) brightness(1.1);
+  -webkit-backdrop-filter: blur(26px) saturate(2.0) brightness(1.1);
+}
+[data-theme="dark"] body[data-skin="glassplus"] #undo-bar {
+  background: rgba(16, 26, 42, .32);
+  backdrop-filter: blur(26px) saturate(1.7) brightness(1.06);
+  -webkit-backdrop-filter: blur(26px) saturate(1.7) brightness(1.06);
+}
+
+/* 下拉弹层（suggest）= 浮层：按 HIG 用更实材质（thick material）保证菜单可读，
+   避免玻璃叠玻璃的双重提亮发灰；跟随两档玻璃的边界与高光，仅底色更实 */
+body[data-skin="glass"] .suggest,
+body[data-skin="glassplus"] .suggest { background: rgba(255, 255, 255, .88); }
+[data-theme="dark"] body[data-skin="glass"] .suggest,
+[data-theme="dark"] body[data-skin="glassplus"] .suggest { background: rgba(16, 26, 42, .88); }
+
+/* 「今天」按钮：桌面=工具栏低调 ghost（macOS 语言）；手机=悬浮单字「今」实色胶囊（澎湃语言） */
+#view-calendar .panel { position: relative; }
+@media (max-width: 640px) {
+  #view-calendar .cal-hint { display: none; }
+  #view-calendar .panel:first-child { padding-bottom: 64px; }
+  #cal-today {
+    position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px;
+    background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600;
+    padding: 8px 20px; font-size: 15px; border-radius: 999px;
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 40%, transparent);
+  }
 }
 
 /* 登录密码面板（v1.7.2）：C 案图标精简布局（2026-12-18 打样拍板） */

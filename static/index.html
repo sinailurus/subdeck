@@ -100,7 +100,7 @@
       <div class="toolbar">
         <div class="search-box">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="search" id="search-input" data-i18n-ph="searchPh" placeholder="搜索名称或分类">
+          <input type="text" id="search-input" data-i18n-ph="searchPh" placeholder="搜索名称或分类" autocomplete="off" autocapitalize="off">
         </div>
         <button id="btn-sort" class="btn" title="按金额排序" data-i18n="sortDefault">默认排序</button>
         <div class="chips" id="filter-chips">
@@ -151,7 +151,12 @@
         <p class="muted small cal-hint" data-i18n="calHint">圆点为续费日，格内小字为当日合计金额；可翻看未来 12 个月。</p>
       </div>
       <div class="panel">
-        <h2 id="cal-detail-title">选择日期</h2>
+        <h2 class="side-head" data-i18n="calOverviewTitle">缴费概览</h2>
+        <div class="cal-overview">
+          <div class="ov-row"><span data-i18n="ovLabel7">未来 7 天</span><strong id="ov-7">--</strong></div>
+          <div class="ov-row"><span data-i18n="ovLabel30">未来 30 天</span><strong id="ov-30">--</strong></div>
+        </div>
+        <h2 id="cal-detail-title" class="side-head detached">选择日期</h2>
         <div id="cal-detail" class="cal-detail"></div>
       </div>
     </section>
@@ -315,7 +320,7 @@
         </div>
         <div class="form-row">
           <label data-i18n="lblRemindDays">提前提醒天数（待付款区）</label>
-          <input type="number" id="set-remind-days" min="0" max="90">
+          <input type="number" id="set-remind-days" min="0" max="90" inputmode="numeric">
         </div>
         <div class="form-row">
           <label data-i18n="lblLang">界面语言 / Language</label>
@@ -347,11 +352,11 @@
         <div class="form-inline-grid">
           <div class="f-unit">
             <label data-i18n="lblLeadDays">提前天数（1-30）</label>
-            <input type="number" id="f-notify-lead" min="1" max="30" value="3">
+            <input type="number" id="f-notify-lead" min="1" max="30" value="3" inputmode="numeric">
           </div>
           <div class="f-unit">
             <label data-i18n="lblSendHour">每天发送时间（0-23 点）</label>
-            <input type="number" id="f-notify-hour" min="0" max="23" value="8">
+            <input type="number" id="f-notify-hour" min="0" max="23" value="8" inputmode="numeric">
           </div>
         </div>
         <div class="form-row">
@@ -361,7 +366,7 @@
         <div class="form-inline-grid">
           <div class="f-unit">
             <label data-i18n="lblPort">端口</label>
-            <input type="number" id="f-smtp-port" min="1" max="65535" value="465">
+            <input type="number" id="f-smtp-port" min="1" max="65535" value="465" inputmode="numeric">
           </div>
           <label class="check-row f-unit-check"><input type="checkbox" id="f-smtp-ssl" checked> <span data-i18n="lblSSL">SSL 加密</span></label>
         </div>
