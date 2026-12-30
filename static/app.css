@@ -780,6 +780,11 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .mask-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .mask-row input[type="range"] { flex: 1; }
 .danger-text { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+/* 分类管理 A 案分组式：自定义组固定收尾（组头小字+组内胶囊流），与输入框间距 20px */
+.chip-group { margin-top: 12px; }
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip-group-label { font-size: 12px; color: var(--muted); opacity: .85; letter-spacing: 1px; }
+#sett-categories .chips + .form-row { margin-top: 20px; }
 .chip.custom {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);

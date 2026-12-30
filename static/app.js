@@ -37,7 +37,7 @@ const STR = {
     loginBgDelFail: "删除失败：", loginSaved: "登录页设置已保存，退出登录即可查看",
     loginIconSaved: "登录页图标已更新，退出登录即可查看",
     loginIconRemoved: "已删除登录页图标，恢复跟随品牌图标 / 首字母",
-    catDelTitle: "删除分类", catExists: "分类已存在", catMax20: "自定义分类最多 20 个",
+    catDelTitle: "删除分类", catExists: "分类已存在", catMax20: "自定义分类最多 20 个", catCustomLabel: "自定义 · 点击 ✕ 删除",
     catAdded: (n) => `已添加分类「${n}」`, catDeleted: (c) => `已删除分类「${c}」，已有订阅不受影响`,
     bgNoImage: "未设置背景图", themeDefaultBlue: "默认蓝",
     baseCurrencySwitched: (c) => `基准币种已切换为 ${c}，手动汇率已清空（如有请重新填写）`,
@@ -210,7 +210,7 @@ const STR = {
     loginBgDelFail: "Delete failed: ", loginSaved: "Login page saved. Log out to see it",
     loginIconSaved: "Login icon updated. Log out to see it",
     loginIconRemoved: "Login icon removed; brand icon / initial applies again",
-    catDelTitle: "Delete category", catExists: "Category already exists", catMax20: "Up to 20 custom categories",
+    catDelTitle: "Delete category", catExists: "Category already exists", catMax20: "Up to 20 custom categories", catCustomLabel: "Custom · tap ✕ to remove",
     catAdded: (n) => `Category "${n}" added`, catDeleted: (c) => `Category "${c}" deleted. Existing subscriptions unaffected`,
     bgNoImage: "No background image", themeDefaultBlue: "Default blue",
     baseCurrencySwitched: (c) => `Base currency switched to ${c}. Manual rates cleared (re-enter if any)`,
@@ -1889,11 +1889,17 @@ const BUILT_IN_CATS = CAT_KEYS.map((k) => [k, catLabel(k)]);   // [key, label]
 function renderCatChips() {
   const box = $("#cat-chips");
   const custom = state.settings?.custom_categories || [];
+  const builtIn = BUILT_IN_CATS.map(([k, label]) => `<span class="chip" title="${t("catBuiltIn")}">${label}</span>`).join("");
+  if (!custom.length) { box.innerHTML = builtIn; return; }
+  // A 案分组式（2026-12-30 拍板）：内置在前，自定义固定收尾成组不随流漂移，为空时整组隐藏
   box.innerHTML =
-    BUILT_IN_CATS.map(([k, label]) => `<span class="chip" title="${t("catBuiltIn")}">${label}</span>`).join("") +
+    builtIn +
+    `<div class="chip-group"><div class="chip-group-label">${t("catCustomLabel")}</div>` +
+    `<div class="chip-row">` +
     custom.map((c) =>
       `<span class="chip custom">${esc(c)}<button type="button" class="chip-del" data-cat="${esc(c)}" title="${t("catDelTitle")}">✕</button></span>`
-    ).join("");
+    ).join("") +
+    `</div></div>`;
 }
 
 async function saveCustomCats(cats, msg) {
