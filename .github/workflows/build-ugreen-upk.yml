@@ -45,21 +45,21 @@ jobs:
           grep -Fq "image: ${IMAGE}:${APP_VERSION}" ugreen/subdeck-app/rootfs_common/docker-compose.yaml
           # parameters key 与 compose 引用一致
           python3 - <<'EOF'
-import re, yaml, sys, traceback
-try:
-    proj = yaml.safe_load(open("ugreen/subdeck-app/project.yaml"))
-    compose = open("ugreen/subdeck-app/rootfs_common/docker-compose.yaml").read()
-    keys = {p["key"] for p in proj["parameters"]}
-    used = set(re.findall(r"\$\{(\w+)\}", compose))
-    missing = keys - used
-    assert not missing, f"compose 未引用 parameters: {missing}"
-    missing2 = used - keys - {"TZ"}  # TZ 为 UGOS 内置变量，自动注入不可定义
-    assert not missing2, f"compose 引用了未定义参数: {missing2}"
-    print("parameters check ok:", sorted(keys))
-except Exception:
-    traceback.print_exc()
-    sys.exit(1)
-EOF
+          import re, yaml, sys, traceback
+          try:
+              proj = yaml.safe_load(open("ugreen/subdeck-app/project.yaml"))
+              compose = open("ugreen/subdeck-app/rootfs_common/docker-compose.yaml").read()
+              keys = {p["key"] for p in proj["parameters"]}
+              used = set(re.findall(r"\$\{(\w+)\}", compose))
+              missing = keys - used
+              assert not missing, f"compose 未引用 parameters: {missing}"
+              missing2 = used - keys - {"TZ"}  # TZ 为 UGOS 内置变量，自动注入不可定义
+              assert not missing2, f"compose 引用了未定义参数: {missing2}"
+              print("parameters check ok:", sorted(keys))
+          except Exception:
+              traceback.print_exc()
+              sys.exit(1)
+          EOF
           # 指定 Release tag 时必须与 APP_VERSION 匹配（v 前缀）
           if [ -n "$RELEASE_TAG" ]; then
             test "$RELEASE_TAG" = "v${APP_VERSION}"
