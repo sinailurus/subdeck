@@ -126,8 +126,8 @@ jobs:
         working-directory: ugreen/subdeck-app
         run: |
           ugcli check
-          # ugcli 1.1.0.31 的 --arch all 与 --product-series all 组合只出首个产品线，按线分两次打包
-          ugcli pack --arch all --build "${{ inputs.build_number }}" --product-series homeagent
+          # 2026-12-31 起只打 nasync 双架构两包（TA 主力产品线；homeagent 线停打）
+          # ugcli 1.1.0.31 的 --arch all 与 --product-series all 组合只出首个产品线，故单线整包
           ugcli pack --arch all --build "${{ inputs.build_number }}" --product-series nasync
 
       - name: Generate checksums
