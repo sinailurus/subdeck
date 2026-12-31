@@ -179,15 +179,28 @@ jobs:
       - name: Set up QEMU（ARM 镜像拉取）
         uses: docker/setup-qemu-action@v3
 
-      - name: Pull 并导出 amd64 tar
+      - name: 安装 crane（platform 语义精确，runner docker pull --platform 曾静默拉错架构）
         run: |
-          docker pull --platform linux/amd64 sinailurus/subdeck:${{ env.VER }}
-          docker save sinailurus/subdeck:${{ env.VER }} -o subdeck-${{ env.VER }}-amd64.tar
+          curl -sL https://github.com/google/go-containerregistry/releases/latest/download/go-containerregistry_Linux_x86_64.tar.gz -o crane.tgz
+          tar xzf crane.tgz crane && chmod +x crane
 
-      - name: Pull 并导出 arm64 tar
+      - name: 导出 amd64 tar
         run: |
-          docker pull --platform linux/arm64 sinailurus/subdeck:${{ env.VER }}
-          docker save sinailurus/subdeck:${{ env.VER }} -o subdeck-${{ env.VER }}-arm64.tar
+          ./crane pull --platform=linux/amd64 sinailurus/subdeck:${{ env.VER }} subdeck-${{ env.VER }}-amd64.tar
+          ls -la subdeck-${{ env.VER }}-amd64.tar
+
+      - name: 导出 arm64 tar
+        run: |
+          ./crane pull --platform=linux/arm64 sinailurus/subdeck:${{ env.VER }} subdeck-${{ env.VER }}-arm64.tar
+          ls -la subdeck-${{ env.VER }}-arm64.tar
+
+      - name: 架构自证（tar 内 config 的 architecture 必须匹配）
+        run: |
+          for a in amd64 arm64; do
+            ARCH_IN_TAR=$(tar xf subdeck-${{ env.VER }}-$a.tar manifest.json -O | python3 -c "import json,sys; m=json.load(sys.stdin); c=m[0]['Config']; import tarfile; t=tarfile.open('subdeck-${{ env.VER }}-$a.tar'); print(json.load(t.extractfile(c)).get('architecture'))")
+            echo "$a tar → architecture=$ARCH_IN_TAR"
+            [ "$ARCH_IN_TAR" = "$a" ] || { echo "架构不匹配"; exit 1; }
+          done
 
       - name: 上传镜像 tar（UPK 打包输入）
         uses: actions/upload-artifact@v4
