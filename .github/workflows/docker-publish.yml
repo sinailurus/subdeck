@@ -159,6 +159,43 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  # 绿联 UPK 打包用：把 Hub 上已推的双架构镜像 save 成 tar 供本地 ugcli pack 组包
+  export-images:
+    needs: [build-and-push]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout（读 APP_VERSION）
+        uses: actions/checkout@v4
+
+      - name: 解析版本号（tag 推送剥 v 前缀，其余取 APP_VERSION）
+        run: |
+          if [[ "$GITHUB_REF_NAME" == v* ]]; then
+            echo "VER=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            VER=$(grep -oP 'APP_VERSION = "\K[^"]+' app/main.py)
+            echo "VER=$VER" >> "$GITHUB_ENV"
+          fi
+
+      - name: Set up QEMU（ARM 镜像拉取）
+        uses: docker/setup-qemu-action@v3
+
+      - name: Pull 并导出 amd64 tar
+        run: |
+          docker pull --platform linux/amd64 sinailurus/subdeck:${{ env.VER }}
+          docker save sinailurus/subdeck:${{ env.VER }} -o subdeck-${{ env.VER }}-amd64.tar
+
+      - name: Pull 并导出 arm64 tar
+        run: |
+          docker pull --platform linux/arm64 sinailurus/subdeck:${{ env.VER }}
+          docker save sinailurus/subdeck:${{ env.VER }} -o subdeck-${{ env.VER }}-arm64.tar
+
+      - name: 上传镜像 tar（UPK 打包输入）
+        uses: actions/upload-artifact@v4
+        with:
+          name: subdeck-images-${{ env.VER }}
+          path: subdeck-*-*.tar
+          retention-days: 7
+
   # v1.6.0 起：tag 推送时打包 Windows 一键部署包并挂到 GitHub Release
   # 2026-11-25 起beta标签不再发 Release（镜像照常推送），特例走 dispatch 的 force_release 开关
   build-windows:
